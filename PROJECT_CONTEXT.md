@@ -211,6 +211,8 @@ with its cards, height ruler, chapters and Marcellus/Poppins fonts, was delibera
   so the **parent must have an explicit height**, and it only suits short one-line titles. Long or multi-line headings
   become tiny on mobile, which is why Hero, AboutUs, Catalog, Step360 and Contact titles were left as normal text.
   Used in:
+  - Header logo: "Rudra Design" next to the house icon, `align="left"`, `labels={false}`, in a fixed box
+    `w-[150px] h-[34px] lg:w-[200px] lg:h-[46px]` marked `data-no-dive` (so dragging letters doesn't steer SkyDive).
   - Footer: `EstayMart` wordmark over the video (white, `labels={false}`, overlay raised to `bg-black/30`).
   - BookProperty: "Luxury residences" heading, `intro="metrics"`, height `h-[clamp(60px,8vw,112px)]`.
     The `<h2>` keeps an `sr-only` copy of the text and the canvas wrapper is `aria-hidden` (canvas text is invisible

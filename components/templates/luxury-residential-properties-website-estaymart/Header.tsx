@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import SkyDive from "./SkyDive";
+import TechText from "@/components/TechText";
 
 const line1ContainerVariants: Variants = {
   initial: {},
@@ -173,9 +174,19 @@ export default function Header({ className }: { className?: string }) {
                 className="h-[24px] lg:h-[32px] w-auto object-contain brightness-0 invert"
                 referrerPolicy="no-referrer"
               />
-              <span className="text-white font-semibold whitespace-nowrap text-[22px] lg:text-[30px] leading-none tracking-[-0.03em]">
-                Rudra Design
-              </span>
+              {/* Same interactive wordmark as the footer (React Bits TechText). The box sets the size: text fits 90% of width / 66% of height. */}
+              <div data-no-dive className="w-[150px] h-[34px] lg:w-[200px] lg:h-[46px]">
+                <TechText
+                  text="Rudra Design"
+                  fontSize={30}
+                  fontWeight={600}
+                  letterSpacing={-0.03}
+                  color="#ffffff"
+                  accentColor="rgba(255,255,255,0.85)"
+                  align="left"
+                  labels={false}
+                />
+              </div>
             </div>
 
             <nav className="hidden lg:flex items-center gap-[32px] mx-auto">
