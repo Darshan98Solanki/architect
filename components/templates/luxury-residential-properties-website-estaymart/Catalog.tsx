@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 
 // Categories data and their mapped images (each has exactly 5 images to show 5 pagination dots)
 const categories = [
@@ -98,7 +98,7 @@ export function ShatterImage({ src, alt, indexOffset }: { src: string; alt: stri
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative w-full h-full overflow-hidden shadow-md bg-[#A0A0A0] cursor-crosshair select-none"
+      className="relative w-full h-full overflow-hidden shadow-md bg-[#A0A0A0] select-none"
       style={{ borderRadius: 0 }}
     >
       {/* 1. Base Solid Image layer: Displays previousSrc during transitions and currentSrc when idle, ensuring 100% no blank frames */}
@@ -158,7 +158,7 @@ export function ShatterImage({ src, alt, indexOffset }: { src: string; alt: stri
                   stiffness: 150,
                   damping: 15,
                 }}
-                className={`relative overflow-hidden w-full h-full pointer-events-none transition-all duration-150 ${
+                className={`relative overflow-hidden w-full h-full pointer-events-none transition-[border-color,box-shadow] duration-150 ${
                   isHovered ? 'border-[0.5px] border-white/20 shadow-inner' : 'border-none'
                 }`}
                 style={{ borderRadius: 0 }}
@@ -210,7 +210,7 @@ export default function Catalog() {
     <motion.div
       ref={containerRef}
       id="catalog-section"
-      className="sticky top-0 w-full h-screen overflow-hidden flex flex-col bg-transparent z-10"
+      className="relative lg:sticky top-0 w-full min-h-svh lg:h-svh overflow-hidden flex flex-col bg-transparent z-10"
       initial={{ opacity: 0 }}
       animate={isInView ? { opacity: 1 } : { opacity: 0 }}
       transition={{ duration: 0.8 }}
@@ -230,13 +230,13 @@ export default function Catalog() {
 
       {/* Main Content Area */}
       <div
-        className="relative w-full px-4 md:px-6 lg:px-8 xl:px-[48px] 2xl:px-[64px] py-[4vh] md:py-[6vh] flex flex-col justify-between h-full overflow-hidden"
+        className="relative w-full px-4 md:px-6 lg:px-8 xl:px-[48px] 2xl:px-[64px] py-16 lg:py-[6vh] flex flex-col justify-between h-full lg:overflow-hidden"
         style={{ zIndex: 1 }}
       >
         {/* DESKTOP LAYOUT (lg and up) */}
-        <div className="hidden lg:flex flex-col gap-[64px] w-full">
+        <div className="hidden lg:flex flex-col gap-10 xl:gap-[64px] w-full">
           {/* Top Row: Category List left, Heading block right */}
-          <div className="flex flex-row items-end justify-between gap-[96px] w-full">
+          <div className="flex flex-row items-end justify-between gap-12 xl:gap-[96px] w-full">
             {/* Left: Category Click Lists */}
             <div className="flex flex-col items-start gap-[6px] flex-1">
               {categories.map((cat, idx) => {
@@ -248,7 +248,7 @@ export default function Catalog() {
                     className="text-left py-1 cursor-pointer transition-all duration-300 hover:translate-x-2 focus:outline-none"
                     style={{
                       color: isActive ? '#322720' : 'rgba(50, 39, 32, 0.70)',
-                      fontFamily: '"DM Sans", sans-serif',
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
                       fontSize: '32px',
                       fontStyle: 'normal',
                       fontWeight: isActive ? 600 : 400,
@@ -263,12 +263,12 @@ export default function Catalog() {
             </div>
 
             {/* Right: Section Title & Heading */}
-            <div className="flex flex-col items-start gap-[64px] w-[626px]">
+            <div className="flex flex-col items-start gap-8 xl:gap-[64px] w-[55%] xl:w-[626px] shrink-0">
               {/* Title */}
               <span
                 style={{
                   color: '#322720',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: '24px',
                   fontStyle: 'normal',
                   fontWeight: 400,
@@ -284,8 +284,8 @@ export default function Catalog() {
                 <span
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
-                    fontSize: '64px',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
+                    fontSize: 'clamp(44px, 4.4vw, 64px)',
                     fontStyle: 'normal',
                     fontWeight: 500,
                     lineHeight: '108%',
@@ -297,8 +297,8 @@ export default function Catalog() {
                 <span
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
-                    fontSize: '64px',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
+                    fontSize: 'clamp(44px, 4.4vw, 64px)',
                     fontStyle: 'normal',
                     fontWeight: 500,
                     lineHeight: '108%',
@@ -312,7 +312,7 @@ export default function Catalog() {
           </div>
 
           {/* Middle Row: Img Card left, Subheading right */}
-          <div className="flex flex-row items-end gap-[274px] w-full">
+          <div className="flex flex-row items-end gap-12 xl:gap-[274px] w-full">
             {/* Left Image Card Row (gap 24px) */}
             <div className="flex items-end gap-[24px] flex-1 h-[334px]">
               <div className="flex-1 h-full">
@@ -334,9 +334,9 @@ export default function Catalog() {
             {/* Right Row Subheading */}
             <p
               style={{
-                width: '412px',
+                width: '412px', maxWidth: '40%', flexShrink: 0,
                 color: 'rgba(50, 39, 32, 0.80)',
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: '20px',
                 fontStyle: 'normal',
                 fontWeight: 400,
@@ -378,7 +378,7 @@ export default function Catalog() {
             <span
               style={{
                 color: '#322720',
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: '20px',
                 fontStyle: 'normal',
                 fontWeight: 400,
@@ -394,7 +394,7 @@ export default function Catalog() {
               <span
                 style={{
                   color: '#322720',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: 'clamp(40px, 8vw, 56px)',
                   fontStyle: 'normal',
                   fontWeight: 500,
@@ -407,7 +407,7 @@ export default function Catalog() {
               <span
                 style={{
                   color: '#322720',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: 'clamp(40px, 8vw, 56px)',
                   fontStyle: 'normal',
                   fontWeight: 500,
@@ -434,7 +434,7 @@ export default function Catalog() {
                   className="text-left py-0.5 cursor-pointer transition-all duration-300 hover:translate-x-1 focus:outline-none"
                   style={{
                     color: isActive ? '#322720' : 'rgba(50, 39, 32, 0.70)',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(24px, 4vw, 28px)',
                     fontStyle: 'normal',
                     fontWeight: isActive ? 600 : 400,
@@ -509,7 +509,7 @@ export default function Catalog() {
             <p
               style={{
                 color: 'rgba(50, 39, 32, 0.80)',
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: '16px',
                 fontStyle: 'normal',
                 fontWeight: 400,

@@ -123,48 +123,47 @@ export function RollingText({ text, className, style }: { text: string; classNam
 
 export default function Header({ className }: { className?: string }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = React.useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = React.useState(false);
   const [activeMenu, setActiveMenu] = React.useState("Home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-    setIsHovered(true);
+  // Pointer position is written straight to CSS variables: no React re-render per mouse move.
+  const trackPointer = (clientX: number, clientY: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", clientX - rect.left + "px");
+    el.style.setProperty("--my", clientY - rect.top + "px");
+    el.style.setProperty("--r", "145px");
+    el.style.setProperty("--s", "1.1");
   };
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => trackPointer(e.clientX, e.clientY);
+
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (!containerRef.current || e.touches.length === 0) return;
-    const touch = e.touches[0];
-    const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: touch.clientX - rect.left,
-      y: touch.clientY - rect.top,
-    });
-    setIsHovered(true);
+    if (e.touches.length > 0) trackPointer(e.touches[0].clientX, e.touches[0].clientY);
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
+    containerRef.current?.style.setProperty("--r", "0px");
+    containerRef.current?.style.setProperty("--s", "1");
   };
 
-  const menuItems = ["Home", "About", "Properties", "Services", "Gallery"];
+  const scrollTo = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
 
-  const revelMask = isHovered
-    ? "radial-gradient(circle 145px at " + mousePos.x + "px " + mousePos.y + "px, black 0%, rgba(0,0,0,0.95) 50%, rgba(0,0,0,0) 100%)"
-    : "radial-gradient(circle 0px at 0px 0px, black, transparent)";
+  const menuItems = ["Home", "About", "Properties", "Services", "Gallery"];
+  const menuTargets: Record<string, string> = {
+    Home: "#estaymart-header-container",
+    About: "#about-us-section",
+    Properties: "#catalog-section",
+    Services: "#services-section",
+    Gallery: "#step360-section",
+  };
+
+  const revelMask =
+    "radial-gradient(circle var(--r, 0px) at var(--mx, 0px) var(--my, 0px), black 0%, rgba(0,0,0,0.95) 50%, rgba(0,0,0,0) 100%)";
 
   return (
     <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
       <div
         id="estaymart-header-container"
         ref={containerRef}
@@ -172,7 +171,7 @@ export default function Header({ className }: { className?: string }) {
         onMouseLeave={handleMouseLeave}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleMouseLeave}
-        className={"relative w-full h-screen overflow-hidden flex flex-col justify-between bg-[#FDF9F6] " + (className || "")}
+        className={"relative w-full h-svh min-h-[600px] overflow-hidden flex flex-col justify-between bg-[#FDF9F6] " + (className || "")}
       >
         <video
           id="bg-video"
@@ -217,9 +216,10 @@ export default function Header({ className }: { className?: string }) {
             alt="Revel Hills"
             className="w-full h-full object-cover"
             style={{
-              transform: isHovered ? "scale(1.1)" : "scale(1)",
-              transformOrigin: mousePos.x + "px " + mousePos.y + "px",
-              transition: "transform 0.15s ease-out, transform-origin 0.15s ease-out",
+              transform: "scale(var(--s, 1))",
+              transformOrigin: "var(--mx, 50%) var(--my, 50%)",
+              transition: "transform 0.15s ease-out",
+              willChange: "transform",
             }}
             referrerPolicy="no-referrer"
           />
@@ -258,11 +258,11 @@ export default function Header({ className }: { className?: string }) {
                 return (
                   <button
                     key={item}
-                    onClick={() => setActiveMenu(item)}
+                    onClick={() => { setActiveMenu(item); scrollTo(menuTargets[item]); }}
                     className="transition-all duration-300 relative cursor-pointer py-1"
                     style={{
                       color: isActive ? "#322720" : "rgba(50, 39, 32, 0.80)",
-                      fontFamily: '"DM Sans", sans-serif',
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
                       fontSize: "18px",
                       fontStyle: "normal",
                       fontWeight: isActive ? 600 : 400,
@@ -287,11 +287,11 @@ export default function Header({ className }: { className?: string }) {
               <motion.button
                 initial="initial"
                 whileHover="hover"
-                onClick={() => alert("Connecting you to an EstayMart Agent...")}
+                onClick={() => scrollTo("#contact-section")}
                 className="flex justify-center items-center gap-[10px] px-[14px] py-[8px] border border-[#322720] rounded-full hover:bg-white hover:border-transparent transition-all duration-300 cursor-pointer active:scale-95 overflow-hidden"
                 style={{
                   color: "#322720",
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "18px",
                   fontStyle: "normal",
                   fontWeight: 500,
@@ -308,6 +308,7 @@ export default function Header({ className }: { className?: string }) {
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="p-2 text-[#322720] hover:bg-black/5 rounded-full transition-colors cursor-pointer"
                 aria-label="Toggle Menu"
+                aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
@@ -335,10 +336,11 @@ export default function Header({ className }: { className?: string }) {
                       onClick={() => {
                         setActiveMenu(item);
                         setIsMobileMenuOpen(false);
+                        scrollTo(menuTargets[item]);
                       }}
                       className={"w-full text-center py-2 transition-all duration-300 cursor-pointer hover:bg-[#322720] hover:text-white rounded-full px-4 " + (isActive ? "text-[#322720] font-semibold" : "text-[#322720]/80 font-normal")}
                       style={{
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: "18px",
                         fontStyle: "normal",
                         lineHeight: "normal",
@@ -355,12 +357,12 @@ export default function Header({ className }: { className?: string }) {
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    alert("Connecting you to an EstayMart Agent...");
+                    scrollTo("#contact-section");
                   }}
                   className="w-full flex justify-center items-center gap-[10px] px-[14px] py-[10px] border border-[#322720] rounded-full hover:bg-[#322720] hover:text-white transition-all duration-300 cursor-pointer active:scale-95"
                   style={{
                     color: "#322720",
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: "18px",
                     fontStyle: "normal",
                     fontWeight: 500,
@@ -396,7 +398,7 @@ export default function Header({ className }: { className?: string }) {
                 animate="animate"
                 className="block font-medium text-[#322720] overflow-hidden py-1"
                 style={{
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
                   fontStyle: "normal",
                   lineHeight: "108%",
@@ -419,7 +421,7 @@ export default function Header({ className }: { className?: string }) {
                 animate="animate"
                 className="block font-medium text-[#322720] overflow-hidden py-1"
                 style={{
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
                   fontStyle: "normal",
                   lineHeight: "108%",
@@ -439,7 +441,7 @@ export default function Header({ className }: { className?: string }) {
               <span
                 className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-[24px] font-medium text-[#322720]"
                 style={{
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
                   fontStyle: "normal",
                   lineHeight: "108%",
@@ -466,14 +468,14 @@ export default function Header({ className }: { className?: string }) {
                 <motion.button
                   initial="initial"
                   whileHover="hover"
-                  onClick={() => alert("Exploring custom sustainable listings...")}
+                  onClick={() => scrollTo("#catalog-section")}
                   className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[22px] py-[14px] items-center justify-center gap-[12px] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 overflow-hidden"
                 >
                   <RollingText
                     text="Explore Listings"
                     style={{
                       color: "#322720",
-                      fontFamily: '"DM Sans", sans-serif',
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
                       fontSize: "clamp(18px, 2vw, 22px)",
                       fontStyle: "normal",
                       fontWeight: 600,
@@ -499,7 +501,7 @@ export default function Header({ className }: { className?: string }) {
               className="w-full max-w-[424px]"
               style={{
                 color: "rgba(50, 39, 32, 0.80)",
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: "clamp(18px, 2vw, 24px)",
                 fontStyle: "normal",
                 fontWeight: 400,
@@ -507,7 +509,7 @@ export default function Header({ className }: { className?: string }) {
                 letterSpacing: "-0.6px",
               }}
             >
-              Whether Youre Searching For A Stylish Urban Retreat Or A Spacious Family Sanctuary.
+              Whether You&apos;re Searching For A Stylish Urban Retreat Or A Spacious Family Sanctuary.
             </motion.p>
           </motion.div>
         </main>
@@ -539,7 +541,7 @@ export default function Header({ className }: { className?: string }) {
                   <span
                     style={{
                       color: "#322720",
-                      fontFamily: '"DM Sans", sans-serif',
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
                       fontSize: "18px",
                       fontStyle: "normal",
                       fontWeight: 600,
@@ -547,13 +549,13 @@ export default function Header({ className }: { className?: string }) {
                       letterSpacing: "-0.6px",
                     }}
                   >
-                    Moder Family Home
+                    Modern Family Home
                   </span>
                 </div>
                 <p
                   style={{
                     color: "rgba(50, 39, 32, 0.70)",
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: "14px",
                     fontStyle: "normal",
                     fontWeight: 400,
@@ -561,14 +563,14 @@ export default function Header({ className }: { className?: string }) {
                     letterSpacing: "-0.6px",
                   }}
                 >
-                  1234 Maple Avenue, Greendield, TX
+                  1234 Maple Avenue, Greenfield, TX
                 </p>
               </div>
 
               <motion.button
                 initial="initial"
                 whileHover="hover"
-                onClick={() => alert("Loading Modern Family Home details...")}
+                onClick={() => scrollTo("#book-property-section")}
                 className="flex justify-center items-center gap-[10px] self-stretch py-[10px] px-[16px] bg-[#322720] hover:bg-[#4d3c32] rounded-full transition-all duration-300 cursor-pointer active:scale-95 overflow-hidden"
               >
                 <RollingText
@@ -576,7 +578,7 @@ export default function Header({ className }: { className?: string }) {
                   style={{
                     color: "#FFF",
                     textAlign: "center",
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: "14px",
                     fontStyle: "normal",
                     fontWeight: 600,

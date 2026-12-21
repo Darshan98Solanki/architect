@@ -10,7 +10,7 @@ const letterVariants = {
     y: 0,
     transition: {
       duration: 0.4,
-      ease: 'easeOut' as any,
+      ease: 'easeOut' as const,
       delay: index * 0.015,
     },
   }),
@@ -62,7 +62,8 @@ const buttonVariants = {
     scale: 1,
     y: 0,
     transition: { type: 'spring' as const, stiffness: 100, damping: 15, delay: 0.9 }
-  }
+  },
+  hover: { scale: 1.05, transition: { type: 'spring' as const, stiffness: 300, damping: 20 } }
 };
 
 function RollingText({ text, style }: { text: string; style?: React.CSSProperties }) {
@@ -118,6 +119,7 @@ export default function AboutUs() {
     <div
       ref={sectionRef}
       id="about-us-section"
+      data-crosshair-theme="dark"
       className="relative w-full overflow-hidden flex flex-col bg-transparent"
     >
       {/*
@@ -151,7 +153,7 @@ export default function AboutUs() {
             <span
               style={{
                 color: '#FFF',
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: 'clamp(16px, 1.8vw, 24px)',
                 fontStyle: 'normal',
                 fontWeight: 400,
@@ -172,7 +174,7 @@ export default function AboutUs() {
               transition={{ duration: 0.6, delay: 0.5, ease: 'easeOut' }}
               className="text-left lg:text-right w-full text-[clamp(40px,8vw,56px)] lg:text-[clamp(26px,4.5vw,64px)]"
               style={{
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontStyle: 'normal',
                 fontWeight: 500,
                 lineHeight: '108%',
@@ -190,7 +192,7 @@ export default function AboutUs() {
               transition={{ duration: 0.6, delay: 0.65, ease: 'easeOut' }}
               className="text-left lg:text-right w-full mt-2 text-[clamp(40px,8vw,56px)] lg:text-[clamp(26px,4.5vw,64px)]"
               style={{
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontStyle: 'normal',
                 fontWeight: 500,
                 lineHeight: '108%',
@@ -210,7 +212,7 @@ export default function AboutUs() {
               <p
                 style={{
                   color: 'rgba(255, 255, 255, 0.80)',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: 'clamp(14px, 1.6vw, 20px)',
                   fontStyle: 'normal',
                   fontWeight: 400,
@@ -239,7 +241,7 @@ export default function AboutUs() {
               <p
                 style={{
                   color: 'rgba(255, 255, 255, 0.80)',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: 'clamp(14px, 1.6vw, 20px)',
                   fontStyle: 'normal',
                   fontWeight: 400,
@@ -261,14 +263,14 @@ export default function AboutUs() {
             initial="initial"
             animate={isInView ? "animate" : "initial"}
             whileHover="hover"
-            onClick={() => console.log('Redirecting to full About Us page...')}
-            className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[22px] py-[14px] items-center justify-center gap-[12px] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 overflow-hidden"
+            onClick={() => document.getElementById('services-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[22px] py-[14px] items-center justify-center gap-[12px] transition-shadow duration-300 cursor-pointer flex-shrink-0 overflow-hidden"
           >
             <RollingText
               text="More about us"
               style={{
                 color: '#322720',
-                fontFamily: '"DM Sans", sans-serif',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: 'clamp(18px, 2vw, 22px)',
                 fontStyle: 'normal',
                 fontWeight: 600,

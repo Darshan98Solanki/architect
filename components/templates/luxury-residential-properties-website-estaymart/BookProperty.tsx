@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { motion, AnimatePresence, useInView } from "framer-motion";
-import { Sofa, Home as HomeIcon, Building2, Sparkles, Smartphone, Sun, Compass, MapPin, Trees, Star, ShieldCheck, Heart } from 'lucide-react';
+import TechText from '@/components/TechText';
+import { Sofa, Home as HomeIcon, Building2, Smartphone, Sun, Compass, Trees, Star, ShieldCheck } from 'lucide-react';
 
 interface TabItem {
   id: string;
@@ -53,7 +54,7 @@ const PROPERTIES_DATA: Record<string, PropertyData> = {
       { label: 'Bedrooms', value: '4' },
       { label: 'Bathroom', value: '3' },
       { label: 'Amenities', value: 'Premium' },
-      { label: 'Cuedoor Space', value: 'Private Garden' },
+      { label: 'Outdoor Space', value: 'Private Garden' },
     ],
     features: [
       {
@@ -81,7 +82,7 @@ const PROPERTIES_DATA: Record<string, PropertyData> = {
       { label: 'Bedrooms', value: '5' },
       { label: 'Bathroom', value: '4' },
       { label: 'Amenities', value: 'Ultra Luxury' },
-      { label: 'Cuedoor Space', value: 'Infinity Pool' },
+      { label: 'Outdoor Space', value: 'Infinity Pool' },
     ],
     features: [
       {
@@ -109,7 +110,7 @@ const PROPERTIES_DATA: Record<string, PropertyData> = {
       { label: 'Bedrooms', value: '3' },
       { label: 'Bathroom', value: '3' },
       { label: 'Amenities', value: 'Eco-Friendly' },
-      { label: 'Cuedoor Space', value: 'Solar Pergola' },
+      { label: 'Outdoor Space', value: 'Solar Pergola' },
     ],
     features: [
       {
@@ -137,7 +138,7 @@ const PROPERTIES_DATA: Record<string, PropertyData> = {
       { label: 'Bedrooms', value: '3' },
       { label: 'Bathroom', value: '4' },
       { label: 'Amenities', value: 'Secluded' },
-      { label: 'Cuedoor Space', value: 'Koi Pond Garden' },
+      { label: 'Outdoor Space', value: 'Koi Pond Garden' },
     ],
     features: [
       {
@@ -237,6 +238,9 @@ export default function BookProperty() {
   const isInView = useInView(containerRef, { once: true, amount: 0.01 });
 
   const [activeTab, setActiveTab] = React.useState<string>('home');
+  // Long staggered delays only for the first reveal; tab switches should feel instant.
+  const [tabSwitched, setTabSwitched] = React.useState(false);
+  const d = (s: number) => (tabSwitched ? s * 0.15 : s);
   const activeData = PROPERTIES_DATA[activeTab] || PROPERTIES_DATA.home;
 
   const handleBookNow = () => {
@@ -273,7 +277,7 @@ export default function BookProperty() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
           style={{
             color: '#322720',
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 'clamp(14px, 1.5vw, 24px)',
             letterSpacing: '-0.6px',
           }}
@@ -286,16 +290,22 @@ export default function BookProperty() {
           initial={{ y: -50, opacity: 0 }}
           animate={isInView ? { y: 0, opacity: 1 } : { y: -50, opacity: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-          style={{
-            color: '#322720',
-            fontFamily: '"DM Sans", sans-serif',
-            fontSize: 'clamp(32px, 5.5vw, 64px)',
-            lineHeight: '108%',
-            letterSpacing: '2px',
-          }}
-          className="text-center font-medium tracking-wider"
+          className="w-full h-[clamp(60px,8vw,112px)] text-[#322720]"
         >
-          Luxury residences
+          {/* Canvas text is invisible to screen readers/SEO, so the real heading text stays in the DOM */}
+          <span className="sr-only">Luxury residences</span>
+          <div aria-hidden="true" className="w-full h-full">
+            <TechText
+              text="Luxury residences"
+              fontSize={64}
+              fontWeight={500}
+              letterSpacing={0.02}
+              color="#322720"
+              accentColor="#322720"
+              intro="metrics"
+              introDuration={1.8}
+            />
+          </div>
         </motion.h2>
       </div>
 
@@ -312,7 +322,7 @@ export default function BookProperty() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { setActiveTab(tab.id); setTabSwitched(true); }}
                 className="relative flex-1 py-3 md:py-6 flex justify-center items-center gap-2 border-none cursor-pointer focus:outline-none transition-all rounded-lg select-none"
               >
                 {/* Active Backdrop pill */}
@@ -327,7 +337,7 @@ export default function BookProperty() {
                 <span
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(14px, 1.8vw, 24px)',
                     letterSpacing: '-0.6px',
                   }}
@@ -349,23 +359,23 @@ export default function BookProperty() {
           key={activeTab}
           initial={{ y: 100, opacity: 0 }}
           animate={isInView ? { y: 0, opacity: 1 } : { y: 100, opacity: 0 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
-          className="flex flex-col lg:flex-row p-5 items-start gap-6 lg:gap-[64px] self-stretch mx-auto w-full flex-grow overflow-y-auto lg:overflow-visible rounded-[16px] bg-[#F9F9F9]"
+          exit={{ y: -40, opacity: 0, transition: { duration: 0.25 } }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: d(0.6) }}
+          className="grid grid-cols-1 xl:grid-cols-2 p-5 items-stretch gap-6 xl:gap-10 w-full flex-grow rounded-[16px] bg-[#F9F9F9]"
         >
           {/* LEFT COLUMN: Image Card & Info Box Side-by-side */}
-          <div className="flex flex-col md:flex-row items-center gap-[16px] flex-[1_0_0] bg-[#F9F9F9] rounded-xl md:rounded-[12px]">
+          <div className="flex flex-col md:flex-row items-stretch gap-[16px] min-w-0 bg-[#F9F9F9] rounded-xl md:rounded-[12px]">
             {/* Left Image Card */}
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={isInView ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.8 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: d(0.8) }}
               style={{
                 backgroundImage: `url(${activeData.image})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}
-              className="relative flex w-full md:w-[362px] h-[280px] md:h-[390px] p-4 justify-end items-start rounded-xl md:rounded-[12px] bg-neutral-200 shadow-sm overflow-hidden flex-shrink-0"
+              className="relative flex w-full md:w-1/2 md:max-w-[362px] h-[280px] md:h-[390px] p-4 justify-end items-start rounded-xl md:rounded-[12px] bg-neutral-200 shadow-sm overflow-hidden flex-shrink-0"
             >
               {/* Rating badge Overlay */}
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white select-none shadow-sm">
@@ -378,14 +388,14 @@ export default function BookProperty() {
             <motion.div
               initial={{ x: -30, opacity: 0 }}
               animate={isInView ? { x: 0, opacity: 1 } : { x: -30, opacity: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.0 }}
-              className="flex-grow md:w-[356px] p-4 md:p-5 flex flex-col justify-between items-start self-stretch rounded-xl md:rounded-[12px] gap-6"
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: d(1.0) }}
+              className="flex-1 min-w-0 p-4 md:p-5 flex flex-col justify-between items-start self-stretch rounded-xl md:rounded-[12px] gap-6"
             >
               <div className="flex flex-col gap-3 self-stretch">
                 <span
                   style={{
                     color: 'rgba(50, 39, 32, 0.70)',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(15px, 1.5vw, 20px)',
                     letterSpacing: '-0.6px',
                   }}
@@ -397,7 +407,7 @@ export default function BookProperty() {
                 <h3
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(22px, 2.2vw, 28px)',
                     lineHeight: '115%',
                     letterSpacing: '-1px',
@@ -418,7 +428,7 @@ export default function BookProperty() {
                   text="View details"
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(18px, 1.8vw, 22px)',
                     letterSpacing: '-0.6px',
                     fontWeight: 600,
@@ -436,19 +446,19 @@ export default function BookProperty() {
           </div>
 
           {/* RIGHT COLUMN: Specs & Features Side-by-side inside Right-Side block */}
-          <div className="flex flex-col md:flex-row items-center gap-6 lg:gap-6 xl:gap-[32px] flex-1 self-stretch">
+          <div className="flex flex-col md:flex-row items-stretch gap-6 xl:gap-[32px] min-w-0">
             {/* Left box inside right side: Price and Spec Specs List */}
             <motion.div
               initial={{ y: 40, opacity: 0 }}
               animate={isInView ? { y: 0, opacity: 1 } : { y: 40, opacity: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.2 }}
-              className="flex flex-col justify-between items-start flex-1 self-stretch rounded-xl md:rounded-[12px] bg-white p-6 gap-6 md:gap-0"
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: d(1.2) }}
+              className="flex flex-col justify-between items-start flex-1 min-w-0 self-stretch rounded-xl md:rounded-[12px] bg-white p-6 gap-6 md:gap-0"
             >
               <div className="flex flex-col gap-2 self-stretch">
                 <span
                   style={{
                     color: '#322720',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(32px, 3.5vw, 42px)',
                     lineHeight: '108%',
                     letterSpacing: '-1px',
@@ -460,7 +470,7 @@ export default function BookProperty() {
                 <span
                   style={{
                     color: 'rgba(50, 39, 32, 0.70)',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(15px, 1.5vw, 20px)',
                     letterSpacing: '-0.6px',
                   }}
@@ -473,11 +483,11 @@ export default function BookProperty() {
               {/* Specs items vertical list */}
               <div className="flex flex-col gap-5 self-stretch w-full mt-6 md:mt-8">
                 {activeData.specs.map((spec, index) => (
-                  <div key={index} className="flex justify-between items-center w-full">
+                  <div key={index} className="flex justify-between items-center gap-4 w-full">
                     <span
                       style={{
                         color: '#322720',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: 'clamp(14px, 1.5vw, 20px)',
                         letterSpacing: '-0.6px',
                       }}
@@ -488,7 +498,7 @@ export default function BookProperty() {
                     <span
                       style={{
                         color: 'rgba(50, 39, 32, 0.70)',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: 'clamp(14px, 1.5vw, 20px)',
                         letterSpacing: '-0.6px',
                       }}
@@ -505,8 +515,8 @@ export default function BookProperty() {
             <motion.div
               initial={{ y: 40, opacity: 0 }}
               animate={isInView ? { y: 0, opacity: 1 } : { y: 40, opacity: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.4 }}
-              className="flex flex-col justify-between items-start flex-1 self-stretch rounded-xl md:rounded-[12px] bg-white p-6 gap-6"
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: d(1.4) }}
+              className="flex flex-col justify-between items-start flex-1 min-w-0 self-stretch rounded-xl md:rounded-[12px] bg-white p-6 gap-6"
             >
               {/* Features Rows container */}
               <div className="flex flex-col self-stretch w-full">
@@ -524,7 +534,7 @@ export default function BookProperty() {
                           <h4
                             style={{
                               color: '#322720',
-                              fontFamily: '"DM Sans", sans-serif',
+                              fontFamily: 'var(--font-dm-sans), sans-serif',
                               fontSize: 'clamp(18px, 1.8vw, 24px)',
                               letterSpacing: '-0.6px',
                             }}
@@ -535,7 +545,7 @@ export default function BookProperty() {
                           <p
                             style={{
                               color: 'rgba(50, 39, 32, 0.70)',
-                              fontFamily: '"DM Sans", sans-serif',
+                              fontFamily: 'var(--font-dm-sans), sans-serif',
                               fontSize: 'clamp(14px, 1.5vw, 20px)',
                               letterSpacing: '-0.6px',
                             }}
@@ -563,10 +573,10 @@ export default function BookProperty() {
                 className="flex py-3.5 px-[22px] justify-center items-center gap-[12px] self-stretch rounded-full bg-[#322720] hover:bg-[#4d3c32] text-white cursor-pointer hover:scale-105 active:scale-95 transition-all duration-300 shadow-md group mt-auto border-none w-full overflow-hidden"
               >
                 <RollingText
-                  text="Book a now"
+                  text="Book now"
                   style={{
                     color: '#FFF',
-                    fontFamily: '"DM Sans", sans-serif',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
                     fontSize: 'clamp(16px, 1.8vw, 22px)',
                     letterSpacing: '-0.6px',
                     fontWeight: 600,

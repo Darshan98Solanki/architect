@@ -26,7 +26,7 @@ export default function Contact() {
       y: 0,
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1] as any,
+        ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
       },
     },
   };
@@ -66,7 +66,7 @@ export default function Contact() {
     <div
       ref={sectionRef}
       id="contact-section"
-      className="relative w-full min-h-screen flex items-center justify-center bg-[#F5F2EE] py-16 md:py-24 px-4 md:px-12 lg:px-16 selection:bg-[#322720] selection:text-white"
+      className="relative z-[45] w-full min-h-screen flex items-center justify-center bg-[#F5F2EE] py-16 md:py-24 px-4 md:px-12 lg:px-16 selection:bg-[#322720] selection:text-white"
     >
       <motion.div
         variants={containerVariants}
@@ -81,20 +81,20 @@ export default function Contact() {
         >
           <div className="flex flex-col gap-4">
             <span
-              style={{ fontFamily: '"DM Sans", sans-serif' }}
+              style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
               className="text-[12px] text-[#8E8680] font-bold tracking-[0.15em] uppercase"
             >
               Get in touch
             </span>
             <h2
-              style={{ fontFamily: '"DM Sans", sans-serif', color: '#322720' }}
+              style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
               className="text-[36px] sm:text-[44px] lg:text-[48px] font-bold leading-[1.1] tracking-tighter"
             >
               Let’s Build <br className="hidden sm:inline" /> Something <br /> Extraordinary
             </h2>
           </div>
           <p
-            style={{ fontFamily: '"DM Sans", sans-serif', color: '#635A53' }}
+            style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#635A53' }}
             className="text-[15px] leading-relaxed max-w-[340px]"
           >
             Have a project in mind or want to learn more about our approach? We’d love to hear from you and discuss how we can bring your vision to life.
@@ -117,13 +117,13 @@ export default function Contact() {
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span
-                      style={{ fontFamily: '"DM Sans", sans-serif' }}
+                      style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
                       className="text-[12px] text-[#8E8680] font-semibold uppercase tracking-wider leading-none mb-1.5"
                     >
                       {item.label}
                     </span>
                     <span
-                      style={{ fontFamily: '"DM Sans", sans-serif', color: '#322720' }}
+                      style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
                       className="text-[14px] sm:text-[15px] font-medium truncate"
                     >
                       {item.value}
@@ -156,13 +156,14 @@ export default function Contact() {
           {/* Message Input Box & Action Button */}
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <label style={{ fontFamily: '"DM Sans", sans-serif' }} className="text-[11px] text-[#8E8680] font-bold uppercase tracking-wider">
+              <label htmlFor="contact-message" style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[11px] text-[#8E8680] font-bold uppercase tracking-wider">
                 Message
               </label>
               <textarea
+                id="contact-message"
                 rows={2}
                 placeholder="Type your message here..."
-                style={{ fontFamily: '"DM Sans", sans-serif', color: '#322720' }}
+                style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
                 className="w-full bg-white rounded-[16px] p-4 text-[14px] placeholder-[#8E8680]/60 border border-transparent focus:border-[#322720]/20 focus:outline-none resize-none shadow-[0_2px_12px_rgba(50,39,32,0.02)] transition-all duration-300"
               />
             </div>
@@ -177,7 +178,7 @@ export default function Contact() {
                 text="Send Message"
                 style={{
                   color: '#ffffff',
-                  fontFamily: '"DM Sans", sans-serif',
+                  fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: '15px',
                   fontWeight: 600,
                   lineHeight: 'normal',
@@ -203,7 +204,7 @@ export default function Contact() {
           style={{ borderRadius: '16px' }}
         >
           <ShatterImage
-  src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format..."
+  src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80"
   alt="Extraordinary Sustainable Home Exterior at Dusk"
   indexOffset={0}
 />

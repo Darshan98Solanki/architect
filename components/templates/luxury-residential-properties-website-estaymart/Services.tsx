@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { ZoomIn, ChevronLeft, ChevronRight, X, Plus, Minus, Maximize2 } from 'lucide-react';
 
@@ -48,7 +49,6 @@ export default function Services() {
   const isInView = useInView(sectionRef, { once: false, amount: 0.15 });
 
   const [activeIndex, setActiveIndex] = React.useState<number>(0);
-  const [mousePos, setMousePos] = React.useState({ x: 0.5, y: 0.5 });
 
   // Map zoom state
   const [zoomedImage, setZoomedImage] = React.useState<CardData | null>(null);
@@ -69,16 +69,40 @@ export default function Services() {
     }
   };
 
+  // Zoom origin follows the cursor via CSS variables: no React re-render per mouse move.
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setMousePos({ x, y });
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--ox', ((e.clientX - rect.left) / rect.width) * 100 + '%');
+    el.style.setProperty('--oy', ((e.clientY - rect.top) / rect.height) * 100 + '%');
   };
 
-  const handleMouseLeave = () => {
-    setMousePos({ x: 0.5, y: 0.5 });
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty('--ox', '50%');
+    e.currentTarget.style.setProperty('--oy', '50%');
   };
+
+  const closeZoom = () => {
+    setZoomedImage(null);
+    setZoomScale(1.5);
+  };
+
+  // Explorer open: lock page scroll and close on Escape
+  React.useEffect(() => {
+    if (!zoomedImage) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setZoomedImage(null);
+      setZoomScale(1.5);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [zoomedImage]);
 
   // Scroll handler for mobile snap slider
   const handleScroll = () => {
@@ -145,7 +169,8 @@ export default function Services() {
     <div
       ref={sectionRef}
       id="services-section"
-      className="relative w-full h-screen overflow-hidden bg-black select-none z-20"
+      data-crosshair-theme="dark"
+      className="relative w-full h-svh min-h-[560px] overflow-hidden bg-black select-none z-20"
     >
       {/* 1. Background Video Layer */}
       <video
@@ -182,13 +207,13 @@ export default function Services() {
               style={{
                 transformOrigin: originYValue === 0 ? 'top center' : 'bottom center',
               }}
-              onMouseEnter={() => {
+              onMouseEnter={(e) => {
                 setActiveIndex(idx);
-                handleMouseLeave(); // Reset coordinate center initially
+                handleMouseLeave(e); // Reset coordinate center initially
               }}
-              onMouseMove={isActive ? handleMouseMove : undefined}
-              onMouseLeave={isActive ? handleMouseLeave : undefined}
-              className={`relative flex-1 h-full overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              className={`relative flex-1 h-full overflow-hidden ${
                 idx < SERVICES_DATA.length - 1 ? 'border-r-2 border-white' : ''
               }`}
             >
@@ -201,7 +226,7 @@ export default function Services() {
                   backgroundPosition: 'center',
                   opacity: isActive ? 1 : 0,
                   transform: isActive ? 'scale(1.2)' : 'scale(1.0)',
-                  transformOrigin: isActive ? `${mousePos.x * 100}% ${mousePos.y * 100}%` : 'center center',
+                  transformOrigin: isActive ? 'var(--ox, 50%) var(--oy, 50%)' : 'center center',
                 }}
               />
 
@@ -227,7 +252,7 @@ export default function Services() {
                       e.stopPropagation();
                       setZoomedImage(card);
                     }}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/30 flex items-center justify-center bg-black/20 backdrop-blur-[3px] pointer-events-auto cursor-pointer hover:bg-white/10 hover:scale-110 active:scale-90 transition-all z-40"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/30 flex items-center justify-center bg-black/20 backdrop-blur-[3px] pointer-events-auto cursor-pointer hover:bg-white/10 hover:scale-110 active:scale-90 transition-[background-color,scale] z-40"
                     title="Explore image up close"
                   >
                     <ZoomIn className="w-10 h-10 text-white stroke-[1.25] animate-pulse" />
@@ -251,7 +276,7 @@ export default function Services() {
                       transition={{ duration: 0.5, delay: 0.1 }}
                       style={{
                         color: '#FFF',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: '42px',
                         fontStyle: 'normal',
                         fontWeight: 500,
@@ -269,7 +294,7 @@ export default function Services() {
                       transition={{ duration: 0.5, delay: 0.15 }}
                       style={{
                         color: 'rgba(255, 255, 255, 0.80)',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: '20px',
                         fontStyle: 'normal',
                         fontWeight: 400,
@@ -287,7 +312,7 @@ export default function Services() {
                     <h3
                       style={{
                         color: '#FFF',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: '42px',
                         fontStyle: 'normal',
                         fontWeight: 500,
@@ -301,7 +326,7 @@ export default function Services() {
                     <p
                       style={{
                         color: 'rgba(255, 255, 255, 0.80)',
-                        fontFamily: '"DM Sans", sans-serif',
+                        fontFamily: 'var(--font-dm-sans), sans-serif',
                         fontSize: '20px',
                         fontStyle: 'normal',
                         fontWeight: 400,
@@ -326,7 +351,7 @@ export default function Services() {
         <div
           ref={sliderRef}
           onScroll={handleScroll}
-          className="flex-1 flex overflow-x-auto snap-x snap-mandatory scrollbar-none w-full h-full touch-pan-x"
+          className="flex-1 flex overflow-x-auto snap-x snap-mandatory scrollbar-none w-full h-full"
           style={{ scrollbarWidth: 'none' }}
         >
           {SERVICES_DATA.map((card, idx) => {
@@ -362,15 +387,16 @@ export default function Services() {
 
                 {/* Mobile Active Center Icon */}
                 {isActive && (
-                  <div
+                  <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setZoomedImage(card);
                     }}
+                    aria-label={`Explore ${card.heading} up close`}
                     className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border border-white/30 flex items-center justify-center bg-black/20 backdrop-blur-[2px] pointer-events-auto cursor-pointer hover:bg-white/10 hover:scale-110 active:scale-95 transition-all z-40"
                   >
                     <ZoomIn className="w-6 h-6 text-white stroke-[1.5]" />
-                  </div>
+                  </button>
                 )}
 
                 {/* Mobile Card Typography with tablet and mobile text size optimizations */}
@@ -381,7 +407,7 @@ export default function Services() {
                     <>
                       <h3
                         style={{
-                          fontFamily: '"DM Sans", sans-serif',
+                          fontFamily: 'var(--font-dm-sans), sans-serif',
                           lineHeight: '110%',
                           letterSpacing: '-0.5px',
                         }}
@@ -393,7 +419,7 @@ export default function Services() {
                       <p
                         style={{
                           color: 'rgba(255, 255, 255, 0.85)',
-                          fontFamily: '"DM Sans", sans-serif',
+                          fontFamily: 'var(--font-dm-sans), sans-serif',
                           lineHeight: '140%',
                           letterSpacing: '-0.3px',
                         }}
@@ -406,7 +432,7 @@ export default function Services() {
                     <div className="mt-auto flex flex-col gap-4">
                       <h3
                         style={{
-                          fontFamily: '"DM Sans", sans-serif',
+                          fontFamily: 'var(--font-dm-sans), sans-serif',
                           lineHeight: '110%',
                           letterSpacing: '-0.5px',
                         }}
@@ -417,7 +443,7 @@ export default function Services() {
                       <p
                         style={{
                           color: 'rgba(255, 255, 255, 0.75)',
-                          fontFamily: '"DM Sans", sans-serif',
+                          fontFamily: 'var(--font-dm-sans), sans-serif',
                           lineHeight: '140%',
                           letterSpacing: '-0.3px',
                         }}
@@ -438,6 +464,7 @@ export default function Services() {
           {/* Left Arrow */}
           <button
             onClick={slidePrev}
+            aria-label="Previous service"
             disabled={activeIndex === 0}
             className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center bg-black/40 backdrop-blur-md text-white disabled:opacity-30 disabled:pointer-events-none pointer-events-auto hover:bg-white/10 active:scale-95 transition-all"
           >
@@ -450,6 +477,7 @@ export default function Services() {
               <button
                 key={idx}
                 onClick={() => slideTo(idx)}
+                aria-label={`Go to service ${idx + 1}`}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   activeIndex === idx ? 'w-6 bg-white' : 'w-2 bg-white/40'
                 }`}
@@ -460,6 +488,7 @@ export default function Services() {
           {/* Right Arrow */}
           <button
             onClick={slideNext}
+            aria-label="Next service"
             disabled={activeIndex === SERVICES_DATA.length - 1}
             className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center bg-black/40 backdrop-blur-md text-white disabled:opacity-30 disabled:pointer-events-none pointer-events-auto hover:bg-white/10 active:scale-95 transition-all"
           >
@@ -468,13 +497,16 @@ export default function Services() {
         </div>
       </div>
 
-      {/* 4. Interactive Map-Style Zoom & Pan Image Explorer Overlay */}
-      <AnimatePresence>
+      {/* 4. Interactive Map-Style Zoom & Pan Image Explorer Overlay.
+          Portaled to <body> so later sections (higher z-index) can't paint over it.
+          isInView is false during SSR/hydration, so document is only touched on the client. */}
+      {isInView && createPortal(<AnimatePresence>
         {zoomedImage && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-crosshair-theme="dark"
             className="fixed inset-0 w-full h-full bg-black/90 backdrop-blur-xl z-50 flex flex-col justify-between overflow-hidden"
           >
             {/* Top Bar with title & close button */}
@@ -485,10 +517,8 @@ export default function Services() {
               </div>
 
               <button
-                onClick={() => {
-                  setZoomedImage(null);
-                  setZoomScale(1.5);
-                }}
+                onClick={closeZoom}
+                aria-label="Close explorer"
                 className="w-11 h-11 rounded-full border border-white/20 bg-white/5 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer active:scale-95 transition-all"
               >
                 <X className="w-5 h-5" />
@@ -578,7 +608,7 @@ export default function Services() {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 }

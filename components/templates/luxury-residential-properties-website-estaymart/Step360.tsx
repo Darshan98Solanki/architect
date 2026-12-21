@@ -48,82 +48,6 @@ const ROOMS = [
   }
 ];
 
-// Rolling Text effect for premium buttons
-const firstLineVariants = {
-  initial: (index: number) => ({
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: [0.6, 0.01, -0.05, 0.9] as [number, number, number, number],
-      delay: index * 0.015,
-    }
-  }),
-  hover: (index: number) => ({
-    y: "100%",
-    transition: {
-      duration: 0.3,
-      ease: [0.6, 0.01, -0.05, 0.9] as [number, number, number, number],
-      delay: index * 0.015,
-    }
-  })
-};
-
-const secondLineVariants = {
-  initial: (index: number) => ({
-    y: "-100%",
-    transition: {
-      duration: 0.3,
-      ease: [0.6, 0.01, -0.05, 0.9] as [number, number, number, number],
-      delay: index * 0.015,
-    }
-  }),
-  hover: (index: number) => ({
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: [0.6, 0.01, -0.05, 0.9] as [number, number, number, number],
-      delay: index * 0.015,
-    }
-  })
-};
-
-function RollingText({ text, style, className }: { text: string; style?: React.CSSProperties; className?: string }) {
-  const letters = text.split("");
-  return (
-    <span className={`relative inline-flex overflow-hidden ${className || ""}`}>
-      <span className="invisible select-none" aria-hidden="true">{text}</span>
-
-      <span className="absolute inset-0 flex select-none">
-        {letters.map((char, index) => (
-          <motion.span
-            key={index}
-            custom={index}
-            variants={firstLineVariants}
-            className="inline-block"
-            style={style}
-          >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
-        ))}
-      </span>
-
-      <span className="absolute inset-0 flex select-none">
-        {letters.map((char, index) => (
-          <motion.span
-            key={index}
-            custom={index}
-            variants={secondLineVariants}
-            className="inline-block"
-            style={style}
-          >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
-        ))}
-      </span>
-    </span>
-  );
-}
-
 export default function Step360() {
   const [activeRoomIndex, setActiveRoomIndex] = React.useState(0);
   const activeRoom = ROOMS[activeRoomIndex];
@@ -131,7 +55,6 @@ export default function Step360() {
   // Dragging and custom cursor tracking
   const viewerRef = React.useRef<HTMLDivElement>(null);
   const imageRef = React.useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = React.useState(false);
 
   // Motion Value for panning
   const x = useMotionValue(0);
@@ -151,30 +74,9 @@ export default function Step360() {
     return wrap(latest, -width, width);
   });
 
-  // Calculate dynamic indicator shift (link to wrapped horizontal pan position)
-  const indicatorX = useTransform(wrappedX, (latestWrapped) => {
-    if (!viewerRef.current) return 0;
-    const width = viewerRef.current.offsetWidth;
-    if (width <= 0) return 0;
-    return (-latestWrapped / width) * 28;
-  });
-
-  // Keep track of cursor coordinates for customized floating badge (desktop-only)
-  const [mousePosition, setMousePosition] = React.useState({ x: 0, y: 0 });
-  const [isHoveredViewer, setIsHoveredViewer] = React.useState(false);
-
   // Section inView animations
   const sectionRef = React.useRef<HTMLDivElement>(null);
-  const isSectionInView = useInView(sectionRef, { once: true, amount: 0.01 });
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!viewerRef.current) return;
-    const rect = viewerRef.current.getBoundingClientRect();
-    setMousePosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
+  const isSectionInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
   // Switch rooms
   const handleSelectRoom = (index: number) => {
@@ -184,46 +86,15 @@ export default function Step360() {
     setActiveRoomIndex(index);
   };
 
-  const handlePrevRoom = () => {
-    const nextIndex = activeRoomIndex === 0 ? ROOMS.length - 1 : activeRoomIndex - 1;
-    handleSelectRoom(nextIndex);
-  };
-
   const handleNextRoom = () => {
     const nextIndex = activeRoomIndex === ROOMS.length - 1 ? 0 : activeRoomIndex + 1;
     handleSelectRoom(nextIndex);
   };
 
-  // Click arrow navigation to pan left/right
-  const handlePanLeft = () => {
-    const currentX = x.get();
-    motionValueAnimate(currentX + 250);
-  };
-
-  const handlePanRight = () => {
-    const currentX = x.get();
-    motionValueAnimate(currentX - 250);
-  };
-
-  // Framer-motion custom animate fallback for springy arrow actions
-  const motionValueAnimate = (targetVal: number) => {
-    if (!viewerRef.current) {
-      x.set(targetVal);
-      return;
-    }
-    const width = viewerRef.current.offsetWidth;
-    if (width <= 0) {
-      x.set(targetVal);
-      return;
-    }
-    // Wrap targetVal to keep the range clean
-    const wrappedVal = wrap(targetVal, -width, width);
-    x.set(wrappedVal);
-  };
-
   return (
     <section
       id="step360-section"
+      data-crosshair-theme="dark"
       ref={sectionRef}
       className="relative z-40 w-full min-h-screen overflow-hidden bg-[#181818] text-white pt-12 pb-0 px-4 md:px-12 lg:px-16 flex flex-col justify-between select-none shadow-sm"
     >
@@ -234,11 +105,11 @@ export default function Step360() {
       <div className="relative w-full max-w-[1200px] mx-auto flex flex-col items-center text-center z-10 mb-3 lg:mb-4">
         <motion.span
           initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
+          animate={isSectionInView ? { y: 0, opacity: 1 } : undefined}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
           style={{
             color: 'rgba(255, 255, 255, 0.70)',
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 'clamp(14px, 1.5vw, 24px)',
             letterSpacing: '-0.6px',
           }}
@@ -249,11 +120,11 @@ export default function Step360() {
 
         <motion.h2
           initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
+          animate={isSectionInView ? { y: 0, opacity: 1 } : undefined}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
           style={{
             color: '#ffffff',
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 'clamp(32px, 5.5vw, 64px)',
             lineHeight: '108%',
             letterSpacing: '-1px',
@@ -265,11 +136,11 @@ export default function Step360() {
 
         <motion.p
           initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
+          animate={isSectionInView ? { y: 0, opacity: 1 } : undefined}
           transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
           style={{
             color: 'rgba(255, 255, 255, 0.80)',
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 'clamp(14px, 1.5vw, 18px)',
             lineHeight: '26px',
             letterSpacing: '-0.6px',
@@ -287,17 +158,8 @@ export default function Step360() {
         <div
           id="panoramic-viewer-container"
           ref={viewerRef}
-          onMouseMove={handleMouseMove}
-          onMouseEnter={() => setIsHoveredViewer(true)}
-          onMouseLeave={() => {
-            setIsHoveredViewer(false);
-            setIsDragging(false);
-          }}
-          style={{
-            clipPath: 'url(#panoramic-clip)',
-            filter: 'drop-shadow(0 25px 50px rgba(0,0,0,0.95))'
-          }}
-          className="relative w-full h-[620px] md:h-[780px] lg:h-[86vh] lg:max-h-[880px] bg-[#181818] cursor-grab active:cursor-grabbing"
+          style={{ clipPath: 'url(#panoramic-clip)' }}
+          className="relative w-full h-[70svh] min-h-[440px] md:h-[780px] lg:h-[86vh] lg:max-h-[880px] bg-[#181818] cursor-grab active:cursor-grabbing"
         >
           {/* VIRTUAL 360 PANNING IMAGE */}
           <AnimatePresence mode="wait">
@@ -316,8 +178,6 @@ export default function Step360() {
                 dragConstraints={{ left: -999999, right: 999999 }}
                 dragElastic={0.12}
                 dragTransition={{ bounceStiffness: 400, bounceDamping: 24 }}
-                onDragStart={() => setIsDragging(true)}
-                onDragEnd={() => setIsDragging(false)}
                 className="absolute w-[300%] h-full flex pointer-events-auto left-[-100%] top-0"
               >
                 {/* 3 identical images side-by-side for seamless endless panorama simulation */}
@@ -398,7 +258,7 @@ export default function Step360() {
               <Compass className="w-3.5 h-3.5 text-neutral-400" />
             </div>
             <span
-              style={{ fontFamily: '"DM Sans", sans-serif' }}
+              style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
               className="text-xs md:text-sm lg:text-base tracking-widest text-neutral-400 uppercase font-medium"
             >
               360° IMMERSION
@@ -421,15 +281,17 @@ export default function Step360() {
                 <button
                   key={room.id}
                   onClick={() => handleSelectRoom(idx)}
+                  aria-label={room.name}
+                  aria-pressed={isActive}
                   className="group/btn relative flex items-center justify-center w-9.5 h-9.5 rounded-full cursor-pointer transition-all duration-300 border border-white/10 hover:border-white/20 active:scale-95"
                   style={{
                     background: isActive ? '#FFFFFF' : 'rgba(255, 255, 255, 0.05)',
-                    color: isActive ? '#2563eb' : 'rgba(255, 255, 255, 0.8)'
+                    color: isActive ? '#322720' : 'rgba(255, 255, 255, 0.8)'
                   }}
                 >
                   {/* Hover text label (Left tooltip) */}
                   <div
-                    style={{ fontFamily: '"DM Sans", sans-serif' }}
+                    style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
                     className="absolute right-[130%] top-1/2 -translate-y-1/2 whitespace-nowrap bg-black/85 backdrop-blur-md border border-white/10 text-xs md:text-sm lg:text-base px-3 py-1.5 rounded-lg opacity-0 group-hover/btn:opacity-100 translate-x-2 group-hover/btn:translate-x-0 transition-all duration-200 pointer-events-none select-none font-medium text-white shadow-xl"
                   >
                     {room.name}
