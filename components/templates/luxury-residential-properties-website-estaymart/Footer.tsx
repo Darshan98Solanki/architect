@@ -104,7 +104,7 @@ export default function Footer({ className }: { className?: string }) {
 
         {/* Middle Row: Copyright + Links */}
         <div className="py-[24px] px-4 md:px-12 lg:px-16 flex flex-col sm:flex-row gap-3 justify-between items-center text-center text-[13px] text-[#888888] border-b border-white/5 max-w-[1440px] mx-auto">
-          <p style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}>© EstayMart {new Date().getFullYear()}. All rights reserved.</p>
+          <p style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}>© Rudra Design {new Date().getFullYear()}. All rights reserved.</p>
           <div style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="flex items-center gap-4">
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
             <span>|</span>
@@ -129,7 +129,7 @@ export default function Footer({ className }: { className?: string }) {
           {/* Interactive wordmark (React Bits TechText): letters turn to dashed outlines under the cursor and can be dragged */}
           <div className="absolute inset-0 text-white">
           <TechText
-            text="EstayMart"
+            text="Rudra Design"
             fontSize={240}
             fontWeight={500}
             letterSpacing={-0.05}

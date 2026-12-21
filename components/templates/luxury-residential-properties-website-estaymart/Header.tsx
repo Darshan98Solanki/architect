@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import SkyDive from "./SkyDive";
 
 const line1ContainerVariants: Variants = {
   initial: {},
@@ -126,28 +127,6 @@ export default function Header({ className }: { className?: string }) {
   const [activeMenu, setActiveMenu] = React.useState("Home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  // Pointer position is written straight to CSS variables: no React re-render per mouse move.
-  const trackPointer = (clientX: number, clientY: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", clientX - rect.left + "px");
-    el.style.setProperty("--my", clientY - rect.top + "px");
-    el.style.setProperty("--r", "145px");
-    el.style.setProperty("--s", "1.1");
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => trackPointer(e.clientX, e.clientY);
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length > 0) trackPointer(e.touches[0].clientX, e.touches[0].clientY);
-  };
-
-  const handleMouseLeave = () => {
-    containerRef.current?.style.setProperty("--r", "0px");
-    containerRef.current?.style.setProperty("--s", "1");
-  };
-
   const scrollTo = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
 
   const menuItems = ["Home", "About", "Properties", "Services", "Gallery"];
@@ -159,82 +138,25 @@ export default function Header({ className }: { className?: string }) {
     Gallery: "#step360-section",
   };
 
-  const revelMask =
-    "radial-gradient(circle var(--r, 0px) at var(--mx, 0px) var(--my, 0px), black 0%, rgba(0,0,0,0.95) 50%, rgba(0,0,0,0) 100%)";
-
   return (
     <>
       <div
         id="estaymart-header-container"
         ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleMouseLeave}
-        className={"relative w-full h-svh min-h-[600px] overflow-hidden flex flex-col justify-between bg-[#FDF9F6] " + (className || "")}
+        data-crosshair-theme="dark"
+        className={"relative w-full h-svh min-h-[600px] overflow-hidden flex flex-col justify-between bg-[#0d1420] select-none " + (className || "")}
       >
-        <video
-          id="bg-video"
-          src="https://cdn.jiro.build/EstayMart/All%20Images/section%20BG%20birds.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
-          style={{ zIndex: 0 }}
-        />
-
-        <motion.img
-          id="bg-img-lite-hills"
-          src="https://cdn.jiro.build/EstayMart/All%20Images/Lite%20Hills.png"
-          alt="Lite Hills"
-          initial={{ x: "100%", opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ type: "spring" as const, stiffness: 45, damping: 20, duration: 1.4 }}
-          className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
-          style={{ zIndex: 1 }}
-          referrerPolicy="no-referrer"
-        />
-
-        <motion.div
-          id="bg-img-revel-hills-wrapper"
-          initial={{ x: "100%", opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ type: "spring" as const, stiffness: 45, damping: 20, duration: 1.4 }}
-          className="absolute top-0 left-0 w-full h-full pointer-events-none"
+        {/* Endless zoom dive through 33 nested photographs (auto-drifts; drag with the mouse to steer) */}
+        <SkyDive />
+        {/* Legibility shades over the picture */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            WebkitMaskImage: revelMask,
-            maskImage: revelMask,
-            WebkitMaskRepeat: "no-repeat",
-            maskRepeat: "no-repeat",
-            zIndex: 2,
+            zIndex: 1,
+            background:
+              "linear-gradient(to bottom, rgba(8,14,26,.42) 0%, rgba(8,14,26,0) 24%), linear-gradient(to top, rgba(6,10,20,.6) 0%, rgba(6,10,20,0) 44%)",
           }}
-        >
-          <img
-            id="bg-img-revel-hills"
-            src="https://cdn.jiro.build/EstayMart/All%20Images/Revel%20hills.png"
-            alt="Revel Hills"
-            className="w-full h-full object-cover"
-            style={{
-              transform: "scale(var(--s, 1))",
-              transformOrigin: "var(--mx, 50%) var(--my, 50%)",
-              transition: "transform 0.15s ease-out",
-              willChange: "transform",
-            }}
-            referrerPolicy="no-referrer"
-          />
-        </motion.div>
-
-        <motion.img
-          id="house-img-overlay"
-          src="https://cdn.jiro.build/EstayMart/All%20Images/only%20house.png"
-          alt="Only House"
-          initial={{ x: "100%", opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ type: "spring" as const, stiffness: 45, damping: 20, duration: 1.4, delay: 1.2 }}
-          className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
-          style={{ zIndex: 3 }}
-          referrerPolicy="no-referrer"
         />
 
         <header
@@ -243,13 +165,17 @@ export default function Header({ className }: { className?: string }) {
           style={{ zIndex: 10 }}
         >
           <div className="flex items-center justify-between h-[48px]">
-            <div className="flex items-center">
+            <div className="flex items-center gap-2 lg:gap-2.5 select-none">
               <img
-                src="https://cdn.jiro.build/EstayMart/SVG/EstayMart%20logo.svg"
-                alt="EstayMart"
-                className="h-[28px] lg:h-[40px] w-auto max-w-[200px] object-contain select-none"
+                src="https://cdn.jiro.build/EstayMart/SVG/house%20svg.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-[24px] lg:h-[32px] w-auto object-contain brightness-0 invert"
                 referrerPolicy="no-referrer"
               />
+              <span className="text-white font-semibold whitespace-nowrap text-[22px] lg:text-[30px] leading-none tracking-[-0.03em]">
+                Rudra Design
+              </span>
             </div>
 
             <nav className="hidden lg:flex items-center gap-[32px] mx-auto">
@@ -261,7 +187,7 @@ export default function Header({ className }: { className?: string }) {
                     onClick={() => { setActiveMenu(item); scrollTo(menuTargets[item]); }}
                     className="transition-all duration-300 relative cursor-pointer py-1"
                     style={{
-                      color: isActive ? "#322720" : "rgba(50, 39, 32, 0.80)",
+                      color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.80)",
                       fontFamily: 'var(--font-dm-sans), sans-serif',
                       fontSize: "18px",
                       fontStyle: "normal",
@@ -274,7 +200,7 @@ export default function Header({ className }: { className?: string }) {
                     {isActive && (
                       <motion.div
                         layoutId="navUnderline"
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#322720]"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-white"
                         transition={{ type: "spring" as const, stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -288,9 +214,8 @@ export default function Header({ className }: { className?: string }) {
                 initial="initial"
                 whileHover="hover"
                 onClick={() => scrollTo("#contact-section")}
-                className="flex justify-center items-center gap-[10px] px-[14px] py-[8px] border border-[#322720] rounded-full hover:bg-white hover:border-transparent transition-all duration-300 cursor-pointer active:scale-95 overflow-hidden"
+                className="flex justify-center items-center gap-[10px] px-[14px] py-[8px] border border-white text-white rounded-full hover:bg-white hover:text-[#322720] hover:border-transparent transition-all duration-300 cursor-pointer active:scale-95 overflow-hidden"
                 style={{
-                  color: "#322720",
                   fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "18px",
                   fontStyle: "normal",
@@ -306,7 +231,7 @@ export default function Header({ className }: { className?: string }) {
             <div className="flex lg:hidden items-center">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 text-[#322720] hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                className="p-2 text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                 aria-label="Toggle Menu"
                 aria-expanded={isMobileMenuOpen}
               >
@@ -390,13 +315,13 @@ export default function Header({ className }: { className?: string }) {
           >
             <h1
               id="hero-heading"
-              className="flex flex-col text-left gap-0 leading-[1.08]"
+              className="flex flex-col text-left gap-0 leading-[1.08] [text-shadow:0_2px_30px_rgba(0,0,0,.22)]"
             >
               <motion.span
                 variants={line1ContainerVariants}
                 initial="initial"
                 animate="animate"
-                className="block font-medium text-[#322720] overflow-hidden py-1"
+                className="block font-medium text-white overflow-hidden py-1"
                 style={{
                   fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
@@ -419,7 +344,7 @@ export default function Header({ className }: { className?: string }) {
                 variants={line2ContainerVariants}
                 initial="initial"
                 animate="animate"
-                className="block font-medium text-[#322720] overflow-hidden py-1"
+                className="block font-medium text-white overflow-hidden py-1"
                 style={{
                   fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
@@ -439,7 +364,7 @@ export default function Header({ className }: { className?: string }) {
                 ))}
               </motion.span>
               <span
-                className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-[24px] font-medium text-[#322720]"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-[24px] font-medium text-white"
                 style={{
                   fontFamily: 'var(--font-dm-sans), sans-serif',
                   fontSize: "clamp(28px, 6vw, 80px)",
@@ -500,7 +425,7 @@ export default function Header({ className }: { className?: string }) {
               transition={{ duration: 0.8, delay: 1.1, ease: "easeOut" as const }}
               className="w-full max-w-[424px]"
               style={{
-                color: "rgba(50, 39, 32, 0.80)",
+                color: "rgba(255, 255, 255, 0.85)",
                 fontFamily: 'var(--font-dm-sans), sans-serif',
                 fontSize: "clamp(18px, 2vw, 24px)",
                 fontStyle: "normal",
@@ -528,7 +453,7 @@ export default function Header({ className }: { className?: string }) {
           >
             <div
               id="info-card-01"
-              className="flex flex-col justify-between w-[276px] h-[150px] p-[12px_16px] gap-[16px] bg-[#F7EFE9]/40 backdrop-blur-[6px] border border-white/30 rounded-[24px] shadow-sm flex-shrink-0 snap-start"
+              className="flex flex-col justify-between w-[276px] h-[150px] p-[12px_16px] gap-[16px] bg-[#F7EFE9]/85 backdrop-blur-[6px] border border-white/30 rounded-[24px] shadow-sm flex-shrink-0 snap-start"
             >
               <div className="flex flex-col items-start gap-[8px] self-stretch">
                 <div className="flex items-center gap-2">

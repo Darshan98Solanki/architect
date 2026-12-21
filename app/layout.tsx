@@ -9,8 +9,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "EstayMart — Luxury Sustainable Living",
-  description: "Discover luxury residences, custom home planning and sustainable living with EstayMart.",
+  title: "Rudra Design — Luxury Sustainable Living",
+  description: "Discover luxury residences, custom home planning and sustainable living with Rudra Design.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

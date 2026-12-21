@@ -10,6 +10,10 @@ It is a Next.js App Router app. Every section is one client component under
 `components/templates/luxury-residential-properties-website-estaymart/`, composed in `app/page.tsx`.
 It deploys to Netlify (`netlify.toml`, `@netlify/plugin-nextjs`).
 
+**Brand renamed to "Rudra Design" (2026-12-21):** header logo (house icon SVG + text span, since the old logo SVG had
+"EstayMart" baked in), footer wordmark/copyright, page title/description. Folder names, DOM ids (`estaymart-header-container`),
+CDN asset paths (`cdn.jiro.build/EstayMart/...`) and the `hello@estaymart.com` email were deliberately left unchanged.
+
 ## Stack (exact versions matter)
 
 | Package | Version | Notes |
@@ -32,7 +36,9 @@ app/
   page.tsx        "use client"; wraps all sections in <MotionConfig reducedMotion="user">
   globals.css     tailwind import, --font-sans theme, custom `scrollbar-none` utility, smooth scroll, overflow-x: clip
 components/templates/luxury-residential-properties-website-estaymart/
-  Header.tsx       Hero (h-svh): video bg, layered hill images, cursor "reveal" mask, nav, mobile drawer, info cards.
+  Header.tsx       Hero (h-svh, bg #0d1420): SkyDive endless-zoom background + two legibility shades, white nav/headline,
+                   mobile drawer, info cards. (Old birds video / hill layers / cursor reveal were removed 2026-12-21.)
+  SkyDive.tsx      WebGL2 endless zoom through a ring of 33 nested photos (see "Hero: SkyDive" below).
                    Exports RollingText (hover letter-roll), reused by Contact and Footer.
   AboutUs.tsx      "01/ About us": dark bg expands via clipPath when in view; letter-by-letter paragraph
   Catalog.tsx      "02/ Catalog": category list + auto-rotating images (6s). Exports ShatterImage (5x5 tile
@@ -57,7 +63,7 @@ Order in `page.tsx` and the DOM ids used for nav/scroll targets:
 
 | # | Component | id | Positioning / z-index |
 |---|---|---|---|
-| 1 | Header | `estaymart-header-container` | relative, no z |
+| 1 | Header | `estaymart-header-container` | relative, no z; `data-crosshair-theme="dark"` |
 | 2 | AboutUs | `about-us-section` | relative, no z |
 | 3 | Catalog | `catalog-section` | `relative lg:sticky top-0 lg:h-svh z-10` (pinned on desktop only) |
 | 4 | Services | `services-section` | `relative h-svh z-20` (slides over pinned Catalog) |
@@ -169,6 +175,34 @@ responsiveness, and resolve them". Everything was verified in a real browser (Pl
 - Caution: many React Bits components depend on **GSAP**; the site uses framer-motion. Adding them introduces a
   second animation library. No `lib/utils.ts` exists yet (shadcn may create it on first add).
 - Playwright MCP plugin is available and was used for visual and overflow verification.
+
+## Hero: SkyDive (endless zoom), added 2026-12-21
+The user supplied a spec ("AERIS Sky Homes: an endless dive through one ring of photographs") and chose to use the
+dive as the **hero background only**, keeping EstayMart branding and all other sections (the AERIS UI from the spec,
+with its cards, height ruler, chapters and Marcellus/Poppins fonts, was deliberately NOT built).
+- 33 square photos on `images.higgs.ai` (CORS `*`), sizes via `w`/`q` only (512@72, 1024@80, 2048@78, 4096@74).
+  The middle half of picture k is picture k+1, pixel for pixel, including 33 to 1 (verified: mean diff about 3/255).
+- `T = k + f` (0-based), starts at 4.1 ("The Crown"). Picture k is drawn at `max(W,H) * 2^f`, k+1 and k+2 at half and
+  a quarter of that, centred. Single-pass fragment shader: k+1's 3% soft edge closes to 0 as f goes 0.72 to 1, so the
+  handover is invisible. Explicit mip LOD from on-screen size (bias -0.5), neighbour-clamped sharpening when
+  magnified, water ripples on pictures 0, 1, 2 and 5 (off with reduced motion).
+- Loading: all 33 at 512 before fade-in (hairline progress bar). 1024 for 9 ahead and 5 behind (dropped beyond 13).
+  Sharp tier (4096 if canvas >1100 device px and not a phone, 2048 if >560) for current, next 3 and 1 behind, at most 3
+  downloads, none while |speed| > 1.4. Large textures are uploaded in strips per frame (`UNPACK_SKIP_ROWS` on an
+  ImageBitmap), pooled per size (never deleted mid-session). Better versions fade in over 0.45 s.
+- Motion: drift 0.085 pics/s, eases back after pushes (rate 1.6 when faster, 0.8 when slower), max 3.2.
+  **Adapted for a scrolling page:** only a *mouse* drag steers (0.008 per px, upward = in). The wheel and touch swipes
+  scroll the page as normal, and keys are not captured. The render loop stops when the hero is off screen (IntersectionObserver).
+- The canvas must be a **direct child of the hero container**: drag listeners, ResizeObserver and IntersectionObserver
+  use `canvas.parentElement`. (A wrapper div broke dragging, because events from the hero content never reached it.)
+- Cleanup deletes GL resources but must **not** call `loseContext()`: React dev Strict Mode and hot reload remount on the
+  same canvas, and a lost context made the shader fail and crashed the page. It fails soft (dark bg) if WebGL2 or the shader fails.
+- Verified: ready in about 1.9 s, steady 60 fps in headless (max frame 17 ms while dragging), 0 draws while off screen,
+  still under reduced motion, no overflow at 375 px.
+- ponytail: mipmaps use one `generateMipmap` call after the last strip instead of the spec's banded build. Split it if
+  it shows up in performance traces.
+- Hero text is now white (headline with soft text-shadow), logo inverted with `brightness-0 invert`, info card
+  `bg-[#F7EFE9]/85`. The hero is `select-none` so dragging doesn't select text.
 
 ## React Bits components in use
 - **TechText** (`components/TechText.tsx`, added with `npx shadcn@latest add @react-bits/TechText-TS-TW`, no deps).
