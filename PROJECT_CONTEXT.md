@@ -1,266 +1,401 @@
-# Project Context: EstayMart portfolio (KP-project)
+# Project Context: Rudra Design portfolio (KP-project)
 
-Handoff notes so a new session/model can continue without re-discovering everything.
-Last updated: 2026-12-21.
+Handoff notes, so a new session or model can continue without re-discovering everything.
+Last updated: 2026-12-22. Everything described here is committed and pushed to `origin/main`.
 
 ## What this is
 
-A single-page marketing/portfolio site for a fictional luxury sustainable real-estate brand, **"EstayMart"**.
-It is a Next.js App Router app. Every section is one client component under
-`components/templates/luxury-residential-properties-website-estaymart/`, composed in `app/page.tsx`.
-It deploys to Netlify (`netlify.toml`, `@netlify/plugin-nextjs`).
+A single-page marketing/portfolio site for a luxury sustainable real-estate brand, now called **"Rudra Design"**.
+It was built from a template called "EstayMart", which is why the folder names, a DOM id and CDN paths still say *estaymart*.
+It is a Next.js App Router app. Every section is a client component under
+`components/templates/luxury-residential-properties-website-estaymart/`, and they are composed in `app/page.tsx`.
 
-**Brand renamed to "Rudra Design" (2026-12-21):** header logo (house icon SVG + text span, since the old logo SVG had
-"EstayMart" baked in), footer wordmark/copyright, page title/description. Folder names, DOM ids (`estaymart-header-container`),
-CDN asset paths (`cdn.jiro.build/EstayMart/...`) and the `hello@estaymart.com` email were deliberately left unchanged.
+**Visitor flow:**
+1. A white intro reads "RUDRA | DESIGN". Scrolling opens a pill between the words that reveals the hero (IntroReveal).
+2. The hero shows an endless zoom through 33 photos (SkyDive) under white nav and headline text.
+3. Then come About, Sketch-to-home (BuildStory), Proof stats, Catalog, Services, Projects gallery, Book a property,
+   Process, the 360 panorama, Contact and the Footer.
+
+## Repo, git and deploy
+
+- GitHub: `https://github.com/Darshan98Solanki/architect`. Branch `main`. Netlify builds from it (`netlify.toml`:
+  `npm run build`, `@netlify/plugin-nextjs`).
+- **Workflow the user wants:** commit and push **only when asked**. When asked to "push", the user wants the change on
+  `main`: the user said "merge it to main everything", and then "push this" was answered by pushing straight to `main`.
+  A leftover branch, `rudra-design-hero`, is already merged into `main` and can be deleted.
+- Commits so far:
+  - `a438981` first commit
+  - `1450c2b` user's own changes
+  - `dd8fdff` hero zoom and rename
+  - `e307528` animated logo
+  - `ec00b32` scroll intro
+- Windows machine. Git warns LF to CRLF on commit; that is harmless.
 
 ## Stack (exact versions matter)
 
 | Package | Version | Notes |
 |---|---|---|
 | next | 16.3.1 (Turbopack) | **Newer than most training data.** Read `node_modules/next/dist/docs/` before using Next APIs (see `AGENTS.md`). |
-| react / react-dom | 19.2.8 | React Compiler lint rules are active (e.g. "Existing memoization could not be preserved" error on `useCallback`) |
-| framer-motion | ^13.1.1 | All animation is done with it |
+| react / react-dom | 19.2.8 | **React Compiler lint rules are active:** no reading or writing refs during render; `useCallback` can error with "Existing memoization could not be preserved". |
+| framer-motion | ^13.1.1 | All DOM animation. Also used for `useScroll`, `interpolate`, `cubicBezier` |
 | lucide-react | ^1.33.0 | Icons |
-| tailwindcss | ^4 | v4 CSS-first config: no `tailwind.config`; theme and utilities live in `app/globals.css` |
-| typescript | ^5 | `LayoutProps<"/">` global type is used in layout |
+| tailwindcss | ^4 | CSS-first: there is no `tailwind.config`; the theme lives in `app/globals.css` |
+| typescript | ^5 | `LayoutProps<"/">` global type is used in the layout |
+| shadcn (dev) | ^4.24.1 | Added by `shadcn mcp init`; used as the CLI for the React Bits registry |
 
-Scripts: `npm run dev`, `npm run build`, `npm run lint` (eslint).
-Path alias: `@/*` → repo root.
+- Scripts: `npm run dev`, `npm run build`, `npm run lint`.
+- Path alias: `@/*` points to the repo root.
+- `next.config.ts` is empty, so `next/image` is not set up for the remote hosts.
 
 ## File map
 
 ```
 app/
-  layout.tsx      DM Sans via next/font (CSS var --font-dm-sans), metadata (title "EstayMart — Luxury Sustainable Living")
-  page.tsx        "use client"; wraps all sections in <MotionConfig reducedMotion="user">
-  globals.css     tailwind import, --font-sans theme, custom `scrollbar-none` utility, smooth scroll, overflow-x: clip
+  layout.tsx       DM Sans via next/font (CSS var --font-dm-sans, weights 400–700).
+                   Metadata: "Rudra Design — Luxury Sustainable Living".
+  page.tsx         "use client". Wraps everything in <MotionConfig reducedMotion="user">. Mounts BrandCrosshair.
+                   Main contains: <IntroReveal><Header/></IntroReveal>, then the 7 sections below.
+  globals.css      Tailwind import, --font-sans theme, `scrollbar-none` utility, html smooth scroll,
+                   body overflow-x: clip, reduced-motion scroll reset. (Template dark-mode CSS was removed.)
+components/
+  TechText.tsx     React Bits canvas wordmark (unedited registry copy)
+  Crosshair.tsx    React Bits cursor crosshair (ONE local edit, see below)
 components/templates/luxury-residential-properties-website-estaymart/
-  Header.tsx       Hero (h-svh, bg #0d1420): SkyDive endless-zoom background + two legibility shades, white nav/headline,
-                   mobile drawer, info cards. (Old birds video / hill layers / cursor reveal were removed 2026-12-21.)
-  SkyDive.tsx      WebGL2 endless zoom through a ring of 33 nested photos (see "Hero: SkyDive" below).
-                   Exports RollingText (hover letter-roll), reused by Contact and Footer.
-  AboutUs.tsx      "01/ About us": dark bg expands via clipPath when in view; letter-by-letter paragraph
-  Catalog.tsx      "02/ Catalog": category list + auto-rotating images (6s). Exports ShatterImage (5x5 tile
-                   shatter transition + hover lens), reused by Contact.
-  Services.tsx     "03" (no label): 4 hover-expand cards over a bg video on desktop; horizontal snap slider on <lg;
-                   fullscreen zoom/pan "explorer" overlay (portaled to <body>)
-  BookProperty.tsx "04/ Luxury homes layout pack": tabs (Home/Residences/Features/Location) switch property data
-  Step360.tsx      "05/ Luxury home experience": draggable endless panorama (3 copies of the image, middle unmirrored),
-                   SVG clip-path curved viewport, room selector
-  Contact.tsx      Contact cards, message textarea (no backend: button shows alert), ShatterImage photo
-  Footer.tsx       Links, CTA, video banner with big "EstayMart" wordmark
-components.json   shadcn config + @react-bits registry (see MCP section)
-.mcp.json         project MCP server: shadcn
+  IntroReveal.tsx  Scroll-driven "RUDRA | DESIGN" pill intro that clips and reveals the hero
+  Header.tsx       Hero: SkyDive background, two dark gradient shades, logo (house icon + TechText "Rudra Design"),
+                   white nav, mobile drawer (white with brown text), headline, info card and two image cards.
+                   Exports RollingText (hover letter-roll), imported by Contact and Footer.
+  SkyDive.tsx      WebGL2 endless zoom through a ring of 33 nested photos
+  AboutUs.tsx      "01/ About us": dark background expands via clipPath when in view; letter-by-letter paragraph
+  Catalog.tsx      "02/ Catalog": category list and auto-rotating images (6 s). Exports ShatterImage
+                   (5×5 tile shatter and hover lens), used by Contact.
+  Services.tsx     "03": 4 hover-expand cards over a background video (desktop), snap slider below lg,
+                   fullscreen zoom/pan "explorer" overlay portaled to <body>
+  BookProperty.tsx "04/ Luxury homes layout pack": tabs switch property data; TechText "Luxury residences" heading
+  Step360.tsx      "05/ Luxury home experience": draggable endless panorama, SVG curved viewport, room selector
+  BuildStory.tsx   Sketch → finished villa scroll-scrub (worker decodes the clip to JPEG frames), two blur-in copy blocks
+  Proof.tsx        Dark "Designed, built, and standing today." heading + 4 stats
+  Projects.tsx     Pinned horizontal gallery: 4 projects, cards turn like pages, glitch titles, counting values
+  SiteNav.tsx      Fixed nav pill shown on every section after the hero (see "Feature: SiteNav")
+  Process.tsx      4 stages on the left, sticky photo card on the right that wipes to each stage's image
+  ShowcaseParts.tsx  Shared bits for the four above: asset URLs, SheetCell (2×2 sheet crop), Lines, FadeUp
+  Showcase.module.css  All styles for the four above (spec's --u design unit, small-screen rules)
+  Contact.tsx      Contact cards, message textarea (no backend: alert), ShatterImage photo
+  Footer.tsx       Links, CTA, copyright "© Rudra Design {year}", video banner with TechText "Rudra Design"
+components.json    shadcn config plus the @react-bits registry
+.mcp.json          Project MCP server: shadcn
+PROJECT_CONTEXT.md This file, imported by CLAUDE.md (alongside AGENTS.md)
 ```
 
-Note: `components/templates/.../` copies of `RollingText` and its variants are **duplicated** in AboutUs and
-BookProperty (local functions), while Contact/Footer import the Header one. Not deduplicated yet.
+`RollingText` is **duplicated** as local functions in AboutUs and BookProperty, while Contact and Footer import the
+Header export. It has not been deduplicated.
 
-## Section order, ids, and stacking (important: easy to break)
-
-Order in `page.tsx` and the DOM ids used for nav/scroll targets:
+## Page structure, ids and stacking (easy to break)
 
 | # | Component | id | Positioning / z-index |
 |---|---|---|---|
-| 1 | Header (inside IntroReveal's sticky track) | `estaymart-header-container` | relative, no z; `data-crosshair-theme="dark"` |
+| 0 | IntroReveal | none | `relative h-[260svh]` track, with a `sticky top-0 bg-white` child containing the hero |
+| 1 | Header (inside the intro's sticky child) | `estaymart-header-container` | relative, no z; `data-crosshair-theme="dark"`, `select-none` |
 | 2 | AboutUs | `about-us-section` | relative, no z |
-| 3 | Catalog | `catalog-section` | `relative lg:sticky top-0 lg:h-svh z-10` (pinned on desktop only) |
-| 4 | Services | `services-section` | `relative h-svh z-20` (slides over pinned Catalog) |
-| 5 | BookProperty | `book-property-section` | `relative z-30` |
-| 6 | Step360 | `step360-section` | `relative z-40` |
-| 7 | Contact | `contact-section` | `relative z-[45]` |
-| 8 | Footer | (footer tag) | `relative z-50` |
+| 3 | BuildStory | `build-section` | relative, no z, `330vh` with a sticky 100vh stage (before Catalog, so no z needed) |
+| 4 | Proof | `proof-section` | relative, no z, dark |
+| 5 | Catalog | `catalog-section` | `relative lg:sticky top-0 lg:h-svh z-10` (pinned on desktop only) |
+| 6 | Services | `services-section` | `relative h-svh z-20` (slides over the pinned Catalog) |
+| 7 | Projects | `projects-section` | `relative z-[25]`, height `100vh + 3·80vw` (×1.1 of `100vh + 300vw` on small) |
+| 8 | BookProperty | `book-property-section` | `relative z-30` |
+| 9 | Process | `process-section` | `relative z-[35]`, dark |
+| 10 | Step360 | `step360-section` | `relative z-40` |
+| 11 | Contact | `contact-section` | `relative z-[45]` |
+| 12 | Footer | (footer tag) | `relative z-50` |
 
-Catalog is sticky inside `<main>`, so it stays pinned for the **rest of the page**. Every section after it must
-have a z-index above 10 and an opaque background, or Catalog shows through. (Contact had no z-index and was being
-covered by Catalog; fixed with `z-[45]`.) Any new section placed after Catalog needs the same treatment.
+- Catalog is sticky inside `<main>`, so it stays pinned for the **rest of the page**. Every later section needs a
+  z-index above 10 and an opaque background, or Catalog shows through. Contact once had no z and was covered.
+- Nav targets (Header `menuTargets`):
+  - Home → header
+  - About → about-us
+  - Projects → projects (added with the showcase sections; 6 items still fit at 1024px, 18px to spare)
+  - Properties → catalog
+  - Services → services
+  - Gallery → step360
+- Buttons: "Contact Agent" → contact, "Explore Listings" → catalog, card "View Details" → book-property.
+- All of these use `scrollIntoView({ behavior: "smooth" })`.
+- **Home lands on the fully revealed hero**, not the white intro: the header is the sticky child, so `scrollIntoView`
+  goes to the end of the track.
 
-Nav mapping (Header `menuTargets`): Home→header, About→about-us, Properties→catalog, Services→services,
-Gallery→step360. "Contact Agent"→contact, "Explore Listings"→catalog, hero card "View Details"→book-property.
-Scrolling uses `element.scrollIntoView({ behavior: "smooth" })`; `html { scroll-behavior: smooth }` is set too.
+## Feature: SiteNav (always-reachable menu, 2026-12-22)
 
-## Conventions established (follow these)
+The hero's own nav scrolls away with the hero, so `SiteNav.tsx` (mounted once in `page.tsx`) shows a fixed dark pill
+nav after it: the logo text (back to the hero), About, Projects, Properties, Services, Process, Gallery, plus a "Get a quote"
+button (to contact).
+- It appears when the hero leaves the viewport (IntersectionObserver, `rootMargin -80px` top) and hides again at the top,
+  including during the intro, where the hero is in view.
+- The active link (`aria-current`) is the section crossing the middle of the screen. Story sections map to the nearest
+  link: build → About, proof → Projects, book-property → Properties.
+- Below **1100px** the links collapse into a menu button (`aria-expanded`, Escape closes, a link closes it) that opens a
+  panel listing Home … Contact.
+- Positioning and centring live on a plain wrapper div (`z-[60]`, `pointer-events-none`), and Framer animates only the
+  inner `motion.nav` (convention 3: never mix CSS and Framer transforms on one element).
+- z-index: above every section (footer is z-50). The Services explorer overlay was raised from `z-50` to **`z-[70]`** so it
+  still covers the nav. Any new full-screen overlay must sit above 60.
+- On mobile the pill covers the top ~60px of the screen; keep important content in sections below that (Process mobile
+  card is sticky at `top:64px`).
+- Verified at 1440, 1024 and 375: shows/hides correctly, active state follows the scroll, link clicks land the section at
+  top 0, no overflow.
 
-1. **Font:** DM Sans is self-hosted with `next/font/google` in `layout.tsx` as `--font-dm-sans`.
-   Inline styles use `fontFamily: 'var(--font-dm-sans), sans-serif'`. Do not re-add Google Fonts `<link>` tags.
-   Inline `"DM Sans"` will not match the font next/font loads (it renames it), so always use the CSS variable.
-2. **Pointer-tracking effects must not use React state.** Write CSS custom properties on the element in the
-   handler and read them in styles. Examples:
-   - Header: `--mx`, `--my`, `--r` (mask radius), `--s` (scale) on `containerRef`; mask is
-     `radial-gradient(circle var(--r,0px) at var(--mx) var(--my), ...)`.
-   - Services cards: `--ox`, `--oy` set on `e.currentTarget`, used as `transformOrigin`.
-   Reason: setState on mousemove re-rendered whole sections (hundreds of motion spans / huge images) and caused jank.
-3. **Never put CSS `transition-all` (or `hover:scale-*`) on an element whose transform Framer Motion animates.**
-   The CSS transition fights Framer's per-frame updates (rubbery, laggy motion), and Framer's inline transform
-   overrides Tailwind hover scale. Use Framer variants (`whileHover`) for scale, and narrow CSS transitions to
-   `transition-shadow`, `transition-colors`, `transition-[border-color,box-shadow]`, etc.
-   (A `motion.button` with `whileHover="hover"` that has no `hover` variant of its own is fine with CSS scale,
-   since Framer only animates its children.)
-4. **Full-screen sections use `h-svh`/`min-h-svh`** (not `h-screen`) so mobile browser bars don't hide content.
-   Header has `min-h-[600px]`, Services `min-h-[560px]`.
-5. **Fixed overlays go through `createPortal(..., document.body)`** to escape the section z-index stacking
-   contexts. Services gates the portal on `isInView` (false during SSR/hydration) so `document` is only touched on the client.
-6. **Don't block vertical page scrolling on mobile.** No `touch-pan-x` on large swipe areas (Services slider
-   used to trap vertical scrolling). Framer `drag="x"` already sets `touch-action: pan-y` correctly.
-7. **Reduced motion** is respected globally via `MotionConfig reducedMotion="user"` + CSS media query.
-8. **First-reveal vs. interaction timing:** long staggered entrance delays are for the first reveal only.
-   BookProperty uses `tabSwitched` state and `d(s)` helper (`s * 0.15` after the first tab click) and a short
-   0.25s exit, so tab switches feel instant.
-9. **Responsive layouts:** avoid fixed pixel widths that sum past the viewport. BookProperty content is
-   `grid grid-cols-1 xl:grid-cols-2` with `min-w-0` children; Catalog desktop uses fluid widths
-   (`w-[55%] xl:w-[626px]`, `gap-12 xl:gap-[96px]`, heading `clamp(44px, 4.4vw, 64px)`).
+## Feature: Showcase sections (2026-12-22)
 
-## Work done in the 2026-12-21 session (uncommitted at time of writing)
+Adapted from a user-supplied "Cliff House Build" spec (Saltline Builders). The user asked to take "some of the
+components" and make a finished, premium architect portfolio. Kept: build scroll-scrub, proof stats, 3D projects gallery,
+process with photo wipe. **Not built:** the spec's nav, Inter Tight font, Lenis smooth scroll, load-reveal bars, and the
+closing photo band (the footer already has a video banner). Brand copy was rewritten for Rudra Design; currency is `$`.
+**The stats, project values and project names are placeholder copy** (tell the user to swap in real figures).
 
-The user asked to "make the portfolio more smooth, check all issues from every point of view including
-responsiveness, and resolve them". Everything was verified in a real browser (Playwright) at 375×667,
-768×1024, 1024×768 and 1440×900.
+- **Assets** (`ShowcaseParts.tsx`): cloudfront files from the spec through `images.higgs.ai` (`img(file, w)`); the build
+  clip is fetched raw (CORS `*`, 10 MB, 1920×1080, 25 fps, 250 frames). The gallery and process images are 2×2 sheets.
+- **SheetCell** crops a sheet cell with **pure CSS container query units** (`container-type: size`, `--S = max(100cqw,100cqh)/.494`,
+  pitch .506), so there is no resize JS.
+- **Lines** (masked line reveal): `whileInView` must sit on the **outer mask span**. Observing the inner translated span
+  never fires, because it is clipped by the mask's `overflow:hidden` (this bug hid the Proof/Process headings at first).
+- **BuildStory:**
+  - An inline Blob worker: `importScripts(mp4box 0.5.2 from unpkg)` → demux → `VideoDecoder` → draw to one
+    `OffscreenCanvas` (1600×900, 1280×720 on small) → `convertToBlob` JPEG .88 → post `{i, blob}`.
+    Back-pressure: decode queue ≤ 6, ≤ 16 frames outstanding. (`ponytail:` one encoder in the worker instead of the spec's 4.)
+  - Decoding starts when the section is within 150% of a viewport. Without WebCodecs the sketch plate simply stays.
+  - Page side: `avail` = first missing frame; ImageBitmap LRU (96, 48 small), ≤ 6 `createImageBitmap` in flight, want-list
+    = shown frame, then toward the target plus 30 (16) ahead, plus 3 behind; the on-screen bitmaps are never closed.
+  - Scroll → clip time: `P = clamp(raw/.82)`; `P<.42` → 0–6 s (construction), else 6–8.6 s (camera glide).
+    Damped (`1−e^(−9dt)`), capped at 4 clip-s/s, limited to frames that have arrived. Cross-fades frame `floor(f)` and `+1`.
+    Cover-fit at DPR 1 with anchor `.72` (small: `.76 − .5·travel`, so the camera follows the villa).
+  - Copy A ("Walls of stone / and open sea —") blurs in per character while `P < .44`, fades/blurs out .47–.56.
+    Copy B ("— and a home / that's built to stay." + CTA → contact/projects) blurs in when `P > .58`.
+    The `Copy` component toggles `.in` classes via DOM timers; React never re-renders those spans (className is static).
+  - Verified: all frames ready a few seconds after the section approaches; 60 fps while scrubbing (max frame 17 ms).
+- **Projects:** framer `useScroll` on the section → `apply(p)` writes slide `translate3d`, card `rotateY`
+  (`d = slideX/innerWidth`, `rot = clamp(d<0 ? d·120 : d·70, −62, 32)`, origin flips with the sign), text opacity and the
+  progress bar. Active slide = `round(p·3)` (React state, changes rarely) → title glitch (340 ms) and value count (1000 ms)
+  written into `aria-hidden` spans; an `sr-only` copy holds the real text. Arrows scroll to each slide's position.
+  60 fps while scrolling.
+- **Process:** active stage via an IntersectionObserver line (`rootMargin -50%`; **55% on small screens**, because each
+  stage there starts with a 44vh gap). Photo layers are framer `motion.div`s wiping `clip-path: inset(0 0 0 100%) → 0`
+  in .36 s; older layers are dropped on `onAnimationComplete`. On small screens the card is pinned at the top
+  (`.pcol` sticky, height 0) and the stages scroll under it.
+- All four sections carry `data-crosshair-theme="dark"` except BuildStory (light sand).
+- Verified at 1440×900, 1024×768 and 375×740: no horizontal overflow, no console errors or warnings, lint 0 errors
+  (13 img warnings), tsc and `next build` pass.
 
-### Bugs found and fixed
-- **Mobile could not scroll past Services**: the slider had `touch-pan-x` (computed `touch-action: pan-x`) on a
-  full-screen element. Removed.
-- **Catalog painted over Contact**: sticky Catalog (z-10) vs. Contact (no z). Contact → `z-[45]`.
-- **Catalog clipped on mobile**: content 805px in a 667px `h-screen overflow-hidden` box; dots and text hidden
-  under Services. Now sticky/fixed-height only at `lg`; `min-h-svh` and natural height below.
-- **BookProperty overflowed horizontally** at 1024 and 1440 (fixed 362+356px columns plus flex). Rebuilt as grid.
-- **Footer touched screen edges on mobile** (`px-0`). Added padding; copyright row stacks on mobile.
-- **Services zoom overlay could render under later sections** (it was inside a z-20 stacking context). Portaled to body,
-  plus Escape-to-close and body scroll lock.
-- **Contact image URL was truncated** (`...auto=format...`). Fixed to a full Unsplash URL (verified 200).
-- Global **dark-mode CSS** from the create-next-app template turned the transparent-bg sections dark. Removed.
+## Feature: IntroReveal (scroll intro, 2026-12-22)
 
-### Smoothness / performance
-- Header, Services: pointer tracking moved from React state to CSS variables (see convention 2).
-- Step360: removed unused `mousePosition`/`isHoveredViewer`/`isDragging` state (re-rendered three 2400px images on every
-  mouse move), plus dead code (`RollingText`, `indicatorX`, pan handlers). Removed `filter: drop-shadow` on the
-  clip-pathed viewer (clipped away so never visible, but repainted every drag frame).
-- Removed CSS-vs-Framer transform conflicts: Services card `motion.div`, Services zoom icon, Catalog shatter
-  tiles, AboutUs "More about us" button (hover scale moved to Framer variant).
-- BookProperty tab switch went from ~2s of waiting to near-instant.
-- Step360 header text now animates when scrolled into view (`isSectionInView`) instead of on page load.
+Adapted from a user-supplied "Wild pill hero" spec. The user asked to keep only the reveal, make it run **on scroll**,
+use "Rudra Design" instead of "WILD", and have the pill reveal the hero instead of a video. Not built from the spec:
+nav, footer, paper background with lines, icons, video, the "Let's Get Wild" replay and `?rec=1`.
 
-### Other
-- Nav, mobile drawer, CTA buttons and footer Explore links now scroll to real sections (previously `alert()`s / `href="#"`).
-- `aria-expanded` on menu toggle; `aria-label`s on Services arrows/dots/zoom, Step360 room buttons (`aria-pressed`),
-  explorer close; Contact `<label htmlFor>`; mobile zoom trigger changed from `div` to `button`.
-- Footer big wordmark changed `<h1>` → `<p aria-hidden>` (one h1 per page); copyright year is dynamic.
-- Copy typos fixed: "Modern Family Home", "Greenfield", "You're", "Outdoor Space" (was "Cuedoor"), "Book now".
-- Room selector active colour changed from off-brand blue `#2563eb` to brand brown `#322720`.
-- Lint errors fixed (`as any` → typed). Lint: 0 errors. `tsc --noEmit` passes. `next build` succeeds.
+- **Look:** "RUDRA" and "DESIGN" in DM Sans 700 (not the spec's Inter, to keep one font), ink `#1d1d1d` on white, with a
+  grey `#b9b9b9` hairline between them.
+- **Sequence:** scrolling opens the hairline into a slit, a circle (1.81 em), then a pill (3.62 × 1.81 em). The words are
+  pushed apart. The pill then grows to the full viewport, its corner radius goes to 0, and the words fade out and slide off.
+- **Mechanics:**
+  - Progress `p` comes from framer `useScroll({ target: track, offset: ['start start','end end'] })` and
+    `useMotionValueEvent`.
+  - One `apply(p)` writes styles directly to refs. There is no React state per frame.
+  - The opening uses `p` 0 to 0.6 (`OPEN_END`), and growing to full screen uses 0.6 to 1.
+- **Keyframes from the spec:**
+  - Width: 0.012, 0.012, 0.16, 1.81, 3.62 × font size at t = 0, .14, .30, .58, 1.
+  - Easings: `(.5,0,.3,1)`, `(.45,0,.3,1)`, `(.4,0,.2,1)`, via framer `interpolate({ ease: [...] })` and `cubicBezier`.
+  - The hairline overlay fades between t = .14 and .30.
+- **The hero is clipped, not copied:** the wrapper around `children` gets
+  `clip-path: inset(top right bottom left round r)`, and `none` once `p >= 1`.
+  - It starts as `inset(50% 50%)` in the JSX, so the hero never flashes before the first `apply`.
+  - The words and hairline start at `opacity: 0` for the same reason.
+- **Sizing:**
+  - Font size is measured from the rendered words at 100 px. It is re-applied on resize and once `document.fonts.ready`
+    resolves.
+  - Desktop: the row fits 90% of the viewport width, capped at 19.6vh.
+  - Phone (≤720 px): the words stack (RUDRA above, DESIGN below). The pill is `100vw − 40px` wide, its height is width
+    ÷ 1.85, and it opens vertically.
+- **Intentional deviations from the spec:**
+  - The hairline is already 35% drawn on the first screen, as a cue to scroll.
+  - The word gap is 0.12 em instead of 0.026 em, because otherwise it reads as "RUDRADESIGN".
+  - A small "SCROLL" hint fades out after 10% of progress.
+- **Reduced motion:** the track becomes `h-auto`, there is no clip, the overlay is hidden, and `apply` sets the clip to
+  `none`.
+- **Verified** at 1440×900 and 375×740: no horizontal overflow, no console errors, Home lands with clip `none`.
 
-### Brand tokens (inline, not centralized)
-- Primary text/brown `#322720` (muted: `rgba(50,39,32,0.70/0.80)`), hover `#4d3c32`
-- Backgrounds: hero `#FDF9F6`, about `#181818`, catalog `#C0C0C0`, book `#E7E7EA`/`#F9F9F9`, contact `#F5F2EE`, footer `#1F1F1F`
-- Assets come from `https://cdn.jiro.build/EstayMart/...` (images, SVGs, mp4 videos) and Unsplash.
+## Feature: Hero, SkyDive endless zoom (2026-12-21)
+
+From a user-supplied "AERIS Sky Homes" spec. The user chose **"replace the hero background only"**, so none of the AERIS
+UI (cards, height ruler, chapters, Marcellus/Poppins fonts) was built. The old hero (birds video, hill layers, cursor
+reveal mask with `--mx/--my/--r/--s`) was removed.
+
+- **Images:**
+  - 33 square photos on `images.higgs.ai` (CORS `*`), sizes chosen only via `w`/`q`: 512@72, 1024@80, 2048@78, 4096@74.
+  - The exact file names are in `FILES` and must not be substituted.
+  - The middle half of picture k is picture k+1 pixel for pixel, including 33 wrapping to 1 (verified, mean diff about 3/255).
+- **Position and drawing:**
+  - `T = k + f` (0-based), starting at 4.1 ("The Crown").
+  - Picture k is drawn at `max(W,H)·2^f`, with k+1 and k+2 at half and a quarter of that, all centred.
+  - Single-pass shader. k+1's 3% soft edge closes to 0 as f goes from 0.72 to 1, so the handover is invisible.
+  - Mip level of detail is set explicitly from on-screen size (bias −0.5).
+  - Pictures are sharpened when magnified, clamped to their neighbours.
+  - Water ripples on pictures 0, 1, 2 and 5 (off under reduced motion).
+- **Loading:**
+  - All 33 at 512 load first (hairline progress bar); then the canvas fades in after about 1.9 s.
+  - 1024 versions load for 9 pictures ahead and 5 behind, and are dropped beyond 13.
+  - The sharp tier is 4096 (canvas > 1100 device px and not a phone) or 2048 (> 560). It covers the current picture,
+    the next 3 and 1 behind.
+  - At most 3 sharp downloads at a time, and none while |speed| > 1.4.
+  - Large textures are uploaded in strips per frame (`UNPACK_SKIP_ROWS`), pooled per size, and fade in over 0.45 s.
+- **Motion:**
+  - Drift 0.085 pictures/s; after a push it eases back at rate 1.6 (faster) or 0.8 (slower); max speed 3.2.
+  - **Only a mouse drag steers** (0.008 per px, upward dives in). Wheel and touch scroll the page; keys are not captured.
+  - Drags starting on `a, button, input, textarea, [data-no-dive]` are ignored.
+- **Pitfalls:**
+  - The canvas must be a **direct child of the hero container**, because listeners and observers use
+    `canvas.parentElement`.
+  - Cleanup deletes GL objects but must **not** call `loseContext()`. Strict Mode and hot reload remount on the same
+    canvas, and a lost context crashed the page.
+  - It fails soft to the dark `#0d1420` background if WebGL2 or the shader fails.
+- **Performance:**
+  - The render loop pauses while the hero is off screen (IntersectionObserver).
+  - Steady 60 fps in headless Chromium.
+  - `ponytail:` mipmaps are built with one `generateMipmap` call instead of the spec's banded build. Split it if it ever
+    shows up in traces.
+- **Hero styling:** white text (headline has a soft text-shadow), info card `bg-[#F7EFE9]/85`, and a top and bottom
+  dark gradient for legibility.
+
+## Brand rename to "Rudra Design" (2026-12-21)
+
+- **Changed:**
+  - Header logo: the house icon SVG (inverted to white) plus TechText "Rudra Design". The old logo SVG had "EstayMart"
+    built in.
+  - Footer TechText wordmark and copyright.
+  - `<title>` and description.
+- **Intentionally unchanged** (invisible to visitors, or would break assets):
+  - the folder name
+  - the `estaymart-header-container` id
+  - `cdn.jiro.build/EstayMart/...` asset URLs
+- **Still to do:** the email `hello@estaymart.com` (Contact.tsx and Footer.tsx) still says EstayMart. The user has not
+  given the real address, so do not invent one.
+
+## React Bits components
+
+- **TechText** (`components/TechText.tsx`, `npx shadcn@latest add @react-bits/TechText-TS-TW`, no deps).
+  - **What it does:** draws a single line of text on a canvas. Letters turn to dashed outlines under the cursor, can be
+    dragged and kicked, and an idle sweep runs while in view.
+  - **Sizing:** it fits the text to 90% of the width and 66% of the height of its box, so the **parent needs an
+    explicit width and height**. It only suits short one-line titles.
+  - **Rules:** keep it unedited so it can be re-pulled. Give it an `sr-only` text copy plus an `aria-hidden` wrapper
+    when it is a heading. Its container already has an `aria-label`.
+  - **Uses:**
+    - Header logo: box `w-[150px] h-[34px] lg:w-[200px] lg:h-[46px]` with `data-no-dive`; `align="left"`,
+      `labels={false}`, white.
+    - Footer wordmark "Rudra Design": white, `labels={false}`, over a video with a `bg-black/30` overlay.
+    - BookProperty heading "Luxury residences": `intro="metrics"`, `h-[clamp(60px,8vw,112px)]`.
+- **Crosshair** (`components/Crosshair.tsx`, `@react-bits/Crosshair-TS-TW`): a page-wide cursor crosshair.
+  - **Mounting:** mounted once in `page.tsx` via `BrandCrosshair`, with normal blend (`difference` looked lavender on
+    the warm palette).
+  - **Colour:** ink is `#322720` (0.45 opacity) on light areas and `#F7EFE9` (0.5) inside `[data-crosshair-theme="dark"]`,
+    re-checked on scroll.
+  - **Dark sections:** Header, AboutUs, Services and its overlay, Step360 and Footer. **New dark sections need this
+    attribute.** The white intro area is light.
+  - **Behaviour:** fixed, `pointer-events-none`, `z-[10000]`. Locks onto `a, button, [data-crosshair-target]`.
+  - **ONE local edit:** `settingsRef.current = settings` was moved into the post-render `useEffect` to satisfy the React
+    Compiler "no refs during render" rule. Re-apply it if the component is re-pulled.
+
+## Conventions (follow these)
+
+1. **Font:** use DM Sans only, through `var(--font-dm-sans)` (next/font renames the family, so a literal "DM Sans" will
+   not match). No Google Fonts `<link>`s.
+2. **No React state for per-frame input** (pointer moves, scroll). Write CSS variables or styles to refs instead:
+   - Services sets `--ox/--oy` for transform-origin.
+   - IntroReveal writes clip-path and transforms.
+   - SkyDive keeps everything in effect closures.
+3. **Never use CSS `transition-all` or `hover:scale-*` on an element whose transform Framer animates.** Use Framer
+   variants, and narrow CSS transitions to `transition-colors`, `transition-shadow`, and so on.
+4. **Full-screen sections use `h-svh`/`min-h-svh`**, not `h-screen`. Header has `min-h-[600px]`, Services `min-h-[560px]`.
+5. **Fixed overlays are portaled to `document.body`**. Services gates the portal on `isInView`, so it is client-only.
+6. **Never block vertical page scroll on touch.** No `touch-pan-x` on large areas, and no wheel or touch capture in the
+   hero.
+7. **Reduced motion:** use `MotionConfig reducedMotion="user"`, the CSS media query and `motion-reduce:` variants.
+   SkyDive holds still and the intro is skipped.
+8. **Entrance delays are for the first reveal only.** BookProperty's `tabSwitched` and `d()` helper make tab switches
+   near-instant.
+9. **Responsive:** no fixed pixel widths that add up past the viewport. Use `min-w-0` grid children and fluid widths.
+10. **Verify in a real browser** before reporting (see below). The user expects this.
+
+## Brand tokens (inline, not centralized)
+
+- **Brown:** `#322720` (muted `rgba(50,39,32,.7/.8)`, hover `#4d3c32`). Intro ink `#1d1d1d`.
+- **Backgrounds:**
+  - intro white
+  - hero `#0d1420` (behind the canvas)
+  - about `#181818`
+  - catalog `#C0C0C0`
+  - book `#E7E7EA`/`#F9F9F9`
+  - contact `#F5F2EE`
+  - footer `#1F1F1F`
+- **Assets:** `cdn.jiro.build/EstayMart/...` (images, SVGs, mp4), Unsplash (Contact photo), `images.higgs.ai` (SkyDive).
 
 ## Known remaining items (deliberately not done)
-- 14 lint warnings, all `@next/next/no-img-element`. Switching to `next/image` needs `images.remotePatterns`
-  for `cdn.jiro.build` and `images.unsplash.com` in `next.config.ts`. Worth doing for load performance.
-- Catalog mounts ShatterImage in three layouts (desktop/tablet/mobile) at once, with two hidden by CSS; hidden ones still
-  run Framer animations on every 6s slide change. Gate by media query if mobile perf is an issue.
-- ShatterImage still uses React state on mousemove (it needs it to drive 25 spring tiles). Could be rAF-throttled.
-- Footer "Resources", "Privacy Policy" and "Terms of Service" links are `href="#"` (no pages exist).
-- Contact "Send Message" and BookProperty "Book now"/"View details" still use `alert()` (no backend).
-- `RollingText` + variants duplicated across files; could import the Header export everywhere.
-- Nothing from this session has been committed. The branch is `main` with a single "first commit".
 
-## MCP / tooling setup
-- `.mcp.json` registers the **shadcn MCP server** (`npx shadcn@latest mcp`). Claude Code needs a restart and the
-  user must approve the project server.
-- `components.json` contains shadcn config (Tailwind v4: `"config": ""`, css `app/globals.css`, aliases `@/components`,
-  `@/lib/utils`, etc.) plus the registry:
-  `"@react-bits": "https://reactbits.dev/r/{name}.json"`. Verified working via
-  `npx shadcn@latest view @react-bits/SplitText-TS-TW`.
-- Caution: many React Bits components depend on **GSAP**; the site uses framer-motion. Adding them introduces a
-  second animation library. No `lib/utils.ts` exists yet (shadcn may create it on first add).
-- Playwright MCP plugin is available and was used for visual and overflow verification.
+- 13 lint warnings, all `@next/next/no-img-element`. Moving to `next/image` needs `images.remotePatterns` for
+  `cdn.jiro.build` and `images.unsplash.com`.
+- Catalog mounts ShatterImage three times (desktop, tablet and mobile layouts), two of them hidden by CSS but still
+  animating.
+- ShatterImage uses React state on mousemove; it could be throttled with requestAnimationFrame.
+- Footer "Resources", "Privacy Policy" and "Terms of Service" are `href="#"`.
+- Contact "Send Message" and BookProperty "Book now"/"View details" use `alert()`; there is no backend.
+- The Header's own framer entrance animations play on mount, while the intro still hides the hero. They could be
+  re-triggered when the reveal completes.
+- `RollingText` is duplicated (see the File map).
+- The email has not been renamed (see the Rename section).
 
-## Scroll intro: IntroReveal (added 2026-12-22)
-`IntroReveal.tsx` wraps `<Header/>` in `page.tsx`. It is adapted from a user-supplied "Wild pill hero" spec: only the reveal
-was kept (no nav/footer/paper lines/icons/video). "RUDRA | DESIGN" on white with a grey hairline between the words.
-**Scrolling** (not a timer) opens the line into a slit, a circle, then a pill. The pill is a `clip-path: inset(... round r)`
-window onto the real hero, which then grows to full screen while the words are pushed off.
-- Track `h-[260svh]` with a `sticky top-0` child, so there is 160svh of scroll. Progress comes from framer `useScroll` and
-  `useMotionValueEvent`, and styles are written to refs (no React state). Opening uses 0 to 0.6 of the progress, growing
-  to full screen 0.6 to 1. Keyframes and easings come from the spec and use framer's `interpolate` and `cubicBezier`.
-- The type size is computed so the row fits 90% of the width (desktop) or the longest word fits `100vw - 40px` (phone,
-  stacked, where the pill opens vertically). DM Sans 700 is used, not the spec's Inter, to keep one font.
-- Deliberate deviations from the spec: the hairline is visible on the first screen (starts at 35%) and the word gap is
-  wider (0.12em), so it reads as two words. A small "Scroll" hint fades out.
-- Reduced motion: the track collapses (`motion-reduce:h-auto`), there is no clip, and the overlay is hidden.
-- The nav "Home" link (`scrollIntoView` on the header) lands on the fully revealed hero (clip `none`).
+## MCP / tooling
 
-## Hero: SkyDive (endless zoom), added 2026-12-21
-The user supplied a spec ("AERIS Sky Homes: an endless dive through one ring of photographs") and chose to use the
-dive as the **hero background only**, keeping EstayMart branding and all other sections (the AERIS UI from the spec,
-with its cards, height ruler, chapters and Marcellus/Poppins fonts, was deliberately NOT built).
-- 33 square photos on `images.higgs.ai` (CORS `*`), sizes via `w`/`q` only (512@72, 1024@80, 2048@78, 4096@74).
-  The middle half of picture k is picture k+1, pixel for pixel, including 33 to 1 (verified: mean diff about 3/255).
-- `T = k + f` (0-based), starts at 4.1 ("The Crown"). Picture k is drawn at `max(W,H) * 2^f`, k+1 and k+2 at half and
-  a quarter of that, centred. Single-pass fragment shader: k+1's 3% soft edge closes to 0 as f goes 0.72 to 1, so the
-  handover is invisible. Explicit mip LOD from on-screen size (bias -0.5), neighbour-clamped sharpening when
-  magnified, water ripples on pictures 0, 1, 2 and 5 (off with reduced motion).
-- Loading: all 33 at 512 before fade-in (hairline progress bar). 1024 for 9 ahead and 5 behind (dropped beyond 13).
-  Sharp tier (4096 if canvas >1100 device px and not a phone, 2048 if >560) for current, next 3 and 1 behind, at most 3
-  downloads, none while |speed| > 1.4. Large textures are uploaded in strips per frame (`UNPACK_SKIP_ROWS` on an
-  ImageBitmap), pooled per size (never deleted mid-session). Better versions fade in over 0.45 s.
-- Motion: drift 0.085 pics/s, eases back after pushes (rate 1.6 when faster, 0.8 when slower), max 3.2.
-  **Adapted for a scrolling page:** only a *mouse* drag steers (0.008 per px, upward = in). The wheel and touch swipes
-  scroll the page as normal, and keys are not captured. The render loop stops when the hero is off screen (IntersectionObserver).
-- The canvas must be a **direct child of the hero container**: drag listeners, ResizeObserver and IntersectionObserver
-  use `canvas.parentElement`. (A wrapper div broke dragging, because events from the hero content never reached it.)
-- Cleanup deletes GL resources but must **not** call `loseContext()`: React dev Strict Mode and hot reload remount on the
-  same canvas, and a lost context made the shader fail and crashed the page. It fails soft (dark bg) if WebGL2 or the shader fails.
-- Verified: ready in about 1.9 s, steady 60 fps in headless (max frame 17 ms while dragging), 0 draws while off screen,
-  still under reduced motion, no overflow at 375 px.
-- ponytail: mipmaps use one `generateMipmap` call after the last strip instead of the spec's banded build. Split it if
-  it shows up in performance traces.
-- Hero text is now white (headline with soft text-shadow), logo inverted with `brightness-0 invert`, info card
-  `bg-[#F7EFE9]/85`. The hero is `select-none` so dragging doesn't select text.
+- `.mcp.json` has the shadcn MCP server (`npx shadcn@latest mcp`). The user must approve it via `/mcp`, and writing
+  `.claude/settings.local.json` to auto-enable it was blocked; do not retry.
+- `components.json` holds the shadcn config (Tailwind v4 `"config": ""`) and the registry
+  `"@react-bits": "https://reactbits.dev/r/{name}.json"`.
+  - Browse with `npx shadcn@latest list|view @react-bits/...`.
+  - Many React Bits components need **GSAP**, but the site uses framer-motion, so avoid adding a second animation library.
+- The Playwright MCP plugin is used for all visual checks.
 
-## React Bits components in use
-- **TechText** (`components/TechText.tsx`, added with `npx shadcn@latest add @react-bits/TechText-TS-TW`, no deps).
-  It draws a **single line** of text on a canvas: letters turn to dashed outlines under the cursor, can be dragged and clicked
-  ("kick"), and an idle sweep animates them while in view. It scales text down to fit its box (90% of width, 66% of height),
-  so the **parent must have an explicit height**, and it only suits short one-line titles. Long or multi-line headings
-  become tiny on mobile, which is why Hero, AboutUs, Catalog, Step360 and Contact titles were left as normal text.
-  Used in:
-  - Header logo: "Rudra Design" next to the house icon, `align="left"`, `labels={false}`, in a fixed box
-    `w-[150px] h-[34px] lg:w-[200px] lg:h-[46px]` marked `data-no-dive` (so dragging letters doesn't steer SkyDive).
-  - Footer: `EstayMart` wordmark over the video (white, `labels={false}`, overlay raised to `bg-black/30`).
-  - BookProperty: "Luxury residences" heading, `intro="metrics"`, height `h-[clamp(60px,8vw,112px)]`.
-    The `<h2>` keeps an `sr-only` copy of the text and the canvas wrapper is `aria-hidden` (canvas text is invisible
-    to screen readers and SEO). Do the same for any new TechText title.
-- TechText is not edited after install. Keep it as the registry ships it so it can be re-pulled.
-- **Crosshair** (`components/Crosshair.tsx`, `@react-bits/Crosshair-TS-TW`, no deps): page-wide cursor crosshair with
-  live x/y tags. It locks bracket corners and a size readout onto `a, button, [data-crosshair-target]`.
-  Mounted once in `app/page.tsx` via a small `BrandCrosshair` wrapper (normal blend, **not** `difference`; the
-  inverted colours looked cool/lavender on the warm palette). The ink follows the section under the cursor:
-  espresso `#322720` (opacity 0.45) on light sections and cream `#F7EFE9` (0.5) on sections marked
-  **`data-crosshair-theme="dark"`**. Those are AboutUs, Services, the Services explorer overlay, Step360 and Footer.
-  **Any new dark section must get that attribute.** The wrapper also re-checks on scroll (sections move under a still
-  cursor), and it owns its state so colour changes re-render only the crosshair. Verified by reading canvas pixels per section.
-  Catalog's native `cursor-crosshair` was removed to avoid a double crosshair.
-  It is a fixed, `pointer-events-none`, `z-[10000]` canvas, so it never blocks clicks and sits above the Services
-  explorer overlay. Rendering only runs while it moves (rAF until settled). On touch it shows only while dragging.
-  To make any element a lock target, add `data-crosshair-target`.
-  **One local edit:** `settingsRef.current = settings` moved from render into the existing post-render `useEffect`
-  (React Compiler lint error "Cannot access refs during render"). Re-apply this if the component is re-pulled.
+## How to verify changes
 
-## How to verify changes (what worked)
-1. The user usually already has `next dev` running on **http://localhost:3000**. Starting another dev server fails
-   ("Another next dev server is already running"), so reuse port 3000. Don't kill the user's server.
-2. With Playwright: for each viewport (375×667, 768×1024, 1024×768, 1440×900), `scrollIntoView` each section id,
-   wait ~1.2s (2.6s for BookProperty because of its staggered entrance), then check:
-   - no descendant with `getBoundingClientRect().right > clientWidth` (skip `.overflow-x-auto`, Services, Step360,
-     whose overflow is intentional and clipped);
-   - `document.elementFromPoint(center)` belongs to that section (catches stacking/overlap bugs);
-   - before judging overflow, let entrance animations finish, because initial x-offsets look like overflow.
-3. `npx eslint .`, `npx tsc --noEmit -p .`, `npx next build`.
-4. Console: hot-reload produces lots of "[Fast Refresh]" noise; reload the page and check errors/warnings fresh.
+1. **Dev server:** the user's `next dev` is usually on **:3000**. A second dev server fails with "Another next dev
+   server is already running", so reuse it and never kill it. If :3000 is down, start one in the background and stop
+   only that one afterwards. `next build` also fails while a dev server holds the lock, so run it after stopping yours.
+2. **Playwright:** check viewports 375×667, 768×1024, 1024×768 and 1440×900 (and 375×740 for the intro).
+   - For each section, `scrollIntoView` and wait about 1.2 s (2.6 s for BookProperty).
+   - Check there is no horizontal overflow (`scrollWidth - clientWidth`).
+   - Check that `elementFromPoint(center)` belongs to that section.
+   - For the intro, set `document.documentElement.style.scrollBehavior='auto'` and `scrollTo` fractions of
+     `(track height − innerHeight)`.
+   - To verify SkyDive, wait until the canvas opacity is 1, then measure the rAF frame deltas.
+3. Run `npx eslint .` (expect 0 errors and 13 img warnings), `npx tsc --noEmit -p .` and `npx next build`.
+4. **Console:** hot reload adds "[Fast Refresh]" noise; reload and check again. Framer warns about reduced motion when
+   it is emulated, which is expected.
+5. **Python on Windows:** use `PYTHONIOENCODING=utf-8` (cp1252 crashes on Unicode), and run `python -I` for scripts
+   working on downloads.
 
-## User preferences observed
-- Wants things checked thoroughly ("check all the issues by yourself in all points of view"), with real verification,
-  not assumptions.
-- Brief requests; expects Claude to act autonomously and report results.
+## User preferences
+
+- Short requests, often with typos ("oush" means push). Expects autonomous work, verified in the browser, then a report.
+- Wants thorough checking "from all points of view", including responsiveness.
+- Pastes long design specs and expects them adapted to this site, not built as a separate page. Ask only when the
+  direction is genuinely ambiguous (for example "replace hero only" vs "replace the whole page").
+- Commit and push only on request, to `main`.
+
+## Change log
+
+- **2026-12-21, session 1 (polish):**
+  - Fixed: mobile scroll trapped by Services `touch-pan-x`; Catalog drawing over Contact; Catalog clipped on mobile;
+    BookProperty overflowing at 1024 and 1440; footer with no side padding on mobile; Services overlay stacking.
+  - Fixed a truncated Contact image URL and removed the template dark-mode CSS.
+  - Performance: React state moved to CSS variables; CSS-vs-Framer conflicts removed; instant tab switches.
+  - Nav and CTAs now scroll to real sections. Added aria attributes, fixed typos and lint errors.
+  - Added shadcn and React Bits: TechText (footer, BookProperty) and the brand-coloured Crosshair.
+  - Wrote this file.
+- **2026-12-21:** SkyDive hero; brand renamed to Rudra Design; animated TechText header logo. Merged to `main`.
+- **2026-12-22:** IntroReveal scroll intro, pushed to `main` (`ec00b32`). This file was rewritten to match the code.
+- **2026-12-22:** Showcase sections (BuildStory, Proof, Projects, Process) and the "Projects" nav item; SiteNav fixed menu.
+  Pushed to `main`.

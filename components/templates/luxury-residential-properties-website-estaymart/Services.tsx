@@ -507,7 +507,7 @@ export default function Services() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             data-crosshair-theme="dark"
-            className="fixed inset-0 w-full h-full bg-black/90 backdrop-blur-xl z-50 flex flex-col justify-between overflow-hidden"
+            className="fixed inset-0 w-full h-full bg-black/90 backdrop-blur-xl z-[70] flex flex-col justify-between overflow-hidden"
           >
             {/* Top Bar with title & close button */}
             <div className="p-6 flex items-center justify-between border-b border-white/10 bg-black/30 backdrop-blur-md z-30">

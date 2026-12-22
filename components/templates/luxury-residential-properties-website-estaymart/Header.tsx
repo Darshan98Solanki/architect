@@ -130,10 +130,11 @@ export default function Header({ className }: { className?: string }) {
 
   const scrollTo = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
 
-  const menuItems = ["Home", "About", "Properties", "Services", "Gallery"];
+  const menuItems = ["Home", "About", "Projects", "Properties", "Services", "Gallery"];
   const menuTargets: Record<string, string> = {
     Home: "#estaymart-header-container",
     About: "#about-us-section",
+    Projects: "#projects-section",
     Properties: "#catalog-section",
     Services: "#services-section",
     Gallery: "#step360-section",

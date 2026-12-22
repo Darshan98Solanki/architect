@@ -12,6 +12,11 @@ import Bookproperty from "@/components/templates/luxury-residential-properties-w
 import Step360 from "@/components/templates/luxury-residential-properties-website-estaymart/Step360";
 import Contact from "@/components/templates/luxury-residential-properties-website-estaymart/Contact";
 import Footer from "@/components/templates/luxury-residential-properties-website-estaymart/Footer";
+import BuildStory from "@/components/templates/luxury-residential-properties-website-estaymart/BuildStory";
+import Proof from "@/components/templates/luxury-residential-properties-website-estaymart/Proof";
+import Projects from "@/components/templates/luxury-residential-properties-website-estaymart/Projects";
+import Process from "@/components/templates/luxury-residential-properties-website-estaymart/Process";
+import SiteNav from "@/components/templates/luxury-residential-properties-website-estaymart/SiteNav";
 
 // Brand colours: espresso brown on light sections, warm cream on sections marked data-crosshair-theme="dark".
 const CROSSHAIR_INK = { light: "#322720", dark: "#F7EFE9" };
@@ -49,14 +54,20 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       {/* Page-wide cursor crosshair (React Bits) in brand colours */}
       <BrandCrosshair />
+      {/* Fixed nav, shown on every section after the hero */}
+      <SiteNav />
       <main className="min-h-screen">
         <IntroReveal>
           <Header />
         </IntroReveal>
         <Aboutus />
+        <BuildStory />
+        <Proof />
         <Catalog />
         <Services />
+        <Projects />
         <Bookproperty />
+        <Process />
         <Step360 />
         <Contact />
         <Footer />
