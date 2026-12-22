@@ -63,7 +63,7 @@ Order in `page.tsx` and the DOM ids used for nav/scroll targets:
 
 | # | Component | id | Positioning / z-index |
 |---|---|---|---|
-| 1 | Header | `estaymart-header-container` | relative, no z; `data-crosshair-theme="dark"` |
+| 1 | Header (inside IntroReveal's sticky track) | `estaymart-header-container` | relative, no z; `data-crosshair-theme="dark"` |
 | 2 | AboutUs | `about-us-section` | relative, no z |
 | 3 | Catalog | `catalog-section` | `relative lg:sticky top-0 lg:h-svh z-10` (pinned on desktop only) |
 | 4 | Services | `services-section` | `relative h-svh z-20` (slides over pinned Catalog) |
@@ -175,6 +175,21 @@ responsiveness, and resolve them". Everything was verified in a real browser (Pl
 - Caution: many React Bits components depend on **GSAP**; the site uses framer-motion. Adding them introduces a
   second animation library. No `lib/utils.ts` exists yet (shadcn may create it on first add).
 - Playwright MCP plugin is available and was used for visual and overflow verification.
+
+## Scroll intro: IntroReveal (added 2026-12-22)
+`IntroReveal.tsx` wraps `<Header/>` in `page.tsx`. It is adapted from a user-supplied "Wild pill hero" spec: only the reveal
+was kept (no nav/footer/paper lines/icons/video). "RUDRA | DESIGN" on white with a grey hairline between the words.
+**Scrolling** (not a timer) opens the line into a slit, a circle, then a pill. The pill is a `clip-path: inset(... round r)`
+window onto the real hero, which then grows to full screen while the words are pushed off.
+- Track `h-[260svh]` with a `sticky top-0` child, so there is 160svh of scroll. Progress comes from framer `useScroll` and
+  `useMotionValueEvent`, and styles are written to refs (no React state). Opening uses 0 to 0.6 of the progress, growing
+  to full screen 0.6 to 1. Keyframes and easings come from the spec and use framer's `interpolate` and `cubicBezier`.
+- The type size is computed so the row fits 90% of the width (desktop) or the longest word fits `100vw - 40px` (phone,
+  stacked, where the pill opens vertically). DM Sans 700 is used, not the spec's Inter, to keep one font.
+- Deliberate deviations from the spec: the hairline is visible on the first screen (starts at 35%) and the word gap is
+  wider (0.12em), so it reads as two words. A small "Scroll" hint fades out.
+- Reduced motion: the track collapses (`motion-reduce:h-auto`), there is no clip, and the overlay is hidden.
+- The nav "Home" link (`scrollIntoView` on the header) lands on the fully revealed hero (clip `none`).
 
 ## Hero: SkyDive (endless zoom), added 2026-12-21
 The user supplied a spec ("AERIS Sky Homes: an endless dive through one ring of photographs") and chose to use the

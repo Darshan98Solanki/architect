@@ -4,6 +4,7 @@ import * as React from "react";
 import { MotionConfig } from "framer-motion";
 import Crosshair from "@/components/Crosshair";
 import Header from "@/components/templates/luxury-residential-properties-website-estaymart/Header";
+import IntroReveal from "@/components/templates/luxury-residential-properties-website-estaymart/IntroReveal";
 import Aboutus from "@/components/templates/luxury-residential-properties-website-estaymart/AboutUs";
 import Catalog from "@/components/templates/luxury-residential-properties-website-estaymart/Catalog";
 import Services from "@/components/templates/luxury-residential-properties-website-estaymart/Services";
@@ -49,7 +50,9 @@ export default function Home() {
       {/* Page-wide cursor crosshair (React Bits) in brand colours */}
       <BrandCrosshair />
       <main className="min-h-screen">
-        <Header />
+        <IntroReveal>
+          <Header />
+        </IntroReveal>
         <Aboutus />
         <Catalog />
         <Services />
