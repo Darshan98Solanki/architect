@@ -2,6 +2,9 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
+
+const MotionLink = motion.create(Link);
 import { RollingText } from "./Header";
 import TechText from "@/components/TechText";
 
@@ -29,11 +32,13 @@ export default function Footer({ className }: { className?: string }) {
             <h2 style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[32px] sm:text-[36px] md:text-[40px] font-bold text-white leading-[1.1] mb-[28px] tracking-tighter">
               Let&apos;s design <br /> your home.
             </h2>
-            <motion.button
+            <MotionLink
+              href="/#contact-section"
               initial="initial"
               whileHover="hover"
               className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[24px] py-[13px] items-center justify-center gap-[10px] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 overflow-hidden"
-              onClick={() => { const c = document.getElementById('contact-section'); if (c) c.scrollIntoView({ behavior: 'smooth' }); else window.location.assign('/#contact-section'); }}
+              // On the home page: smooth scroll. Elsewhere: a normal link, which lands on the section without a long scroll.
+              onClick={(e: React.MouseEvent) => { const c = document.getElementById('contact-section'); if (c) { e.preventDefault(); c.scrollIntoView({ behavior: 'smooth' }); } }}
             >
               <RollingText
                 text="Book a consultation"
@@ -53,7 +58,7 @@ export default function Footer({ className }: { className?: string }) {
                 className="w-[24px] h-[24px] object-contain"
                 referrerPolicy="no-referrer"
               />
-            </motion.button>
+            </MotionLink>
           </div>
 
           {/* Page links */}

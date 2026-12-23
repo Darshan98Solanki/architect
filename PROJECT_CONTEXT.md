@@ -33,6 +33,9 @@ Their rules: never invent projects, numbers, reviews or awards; leave a section 
   Its links are `{id}` (home section) or `{href}` (page). Hero menu: Projects routes with `router.push`. Footer
   links use `/#id` so they work from any page.
 
+- `<html data-scroll-behavior="smooth">` (layout.tsx): Next 16 then skips the CSS smooth scroll during page changes,
+  so /projects → `/#section` lands instantly instead of animating down the whole home page. Cross-page links must be
+  `next/link` (not `location.assign`), or the long scroll comes back.
 - Process captions and the BuildStory clip carry a "Concept" label (`.cap` / `.capTR` in Showcase.module.css).
 
 ## What this is
