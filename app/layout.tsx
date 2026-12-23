@@ -9,8 +9,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Rudra Design — Luxury Sustainable Living",
-  description: "Discover luxury residences, custom home planning and sustainable living with Rudra Design.",
+  title: "Rudra Design — Architecture Studio for Custom Homes",
+  description: "Rudra Design is an architecture studio that designs custom homes, from first sketch to handover. Book a consultation.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

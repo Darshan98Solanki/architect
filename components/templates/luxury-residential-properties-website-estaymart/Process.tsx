@@ -6,18 +6,18 @@ import s from './Showcase.module.css';
 import { ASSET, FadeUp, Lines, SheetCell } from './ShowcaseParts';
 
 const STAGES = [
-  { label: 'Design', heading: ['It starts on paper,', 'not on the cliff.'], col: 0, row: 0, caption: ['Cliff House', 'Site survey 2022'],
-    text: 'Surveys, structure and permits come first. We draw the house around the rock, the wind and the view before a single stake goes in.',
-    items: ['Site survey', 'Design & permits', 'Fixed price'] },
-  { label: 'Structure', heading: ['We get the bones', 'right first.'], col: 1, row: 0, caption: ['Cliff House', 'Shell complete 2023'],
-    text: 'Foundations anchored into the limestone, a concrete frame poured in stages and inspected at every floor.',
+  { label: 'Design', heading: ['It starts on paper,', 'not on site.'], col: 0, row: 0, caption: ['Design', 'Concept'],
+    text: 'We visit the site, listen to how you live and draw the plans. Then we prepare the drawings needed for approvals.',
+    items: ['Site visit', 'Plans and drawings', 'Approvals'] },
+  { label: 'Structure', heading: ['We get the bones', 'right first.'], col: 1, row: 0, caption: ['Structure', 'Concept'],
+    text: 'We work out the structure with engineers, so the foundations, frame and roof are right before building starts.',
     items: ['Foundations', 'Concrete frame', 'Roof & shell'] },
-  { label: 'Build', heading: ['From foundation', 'to final detail.'], col: 0, row: 1, caption: ['Cliff House', 'Completed 2024'],
-    text: 'We manage every stage with precision and care, from site preparation and structural work to finishes that bring your home to life.',
-    items: ['Structure & shell', 'Interiors & finishes', 'Final handover'] },
-  { label: 'Handover', heading: ['Done means', 'signed off.'], col: 1, row: 1, caption: ['Cliff House', 'Handed over 2024'],
-    text: 'Snagging closed, certificates filed, keys handed over, and a ten-year structural warranty that starts the day you move in.',
-    items: ['Snagging & sign-off', 'Certificates & docs', 'Warranty & aftercare'] },
+  { label: 'Build', heading: ['From foundation', 'to final detail.'], col: 0, row: 1, caption: ['Build', 'Concept'],
+    text: 'We stay with the build, check the work on site and make sure what gets built matches the design.',
+    items: ['Site checks', 'Interiors and finishes', 'Quality control'] },
+  { label: 'Handover', heading: ['Done means', 'signed off.'], col: 1, row: 1, caption: ['Handover', 'Concept'],
+    text: 'We check the finished home with you, fix what is left and hand over the drawings and documents.',
+    items: ['Final checks', 'Documents', 'Handover'] },
 ];
 
 export default function Process() {
@@ -59,8 +59,7 @@ export default function Process() {
           />
         </h2>
         <FadeUp as="p" className={s.lede}>
-          We plan, design and build in-house, so every stage is handed to the next by the same people who will hand you
-          the keys.
+          Four clear stages, so you always know what comes next.
         </FadeUp>
       </div>
 

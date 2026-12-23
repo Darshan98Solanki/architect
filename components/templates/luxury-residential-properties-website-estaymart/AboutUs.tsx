@@ -2,6 +2,10 @@
 
 import * as React from 'react';
 import { motion, useInView } from "framer-motion";
+import Link from "next/link";
+
+// A real link (opens /projects) that keeps the button's hover and entrance animations.
+const MotionLink = motion.create(Link);
 
 const letterVariants = {
   initial: { opacity: 0, y: 15 },
@@ -113,7 +117,7 @@ export default function AboutUs() {
   const isInView = useInView(sectionRef, { amount: 0.25, once: false });
 
   // Paragraph text for typing/sequential rendering
-  const subheadingText = "We design and build homes that inspire, built on quality, sustainability, and timeless design.";
+  const subheadingText = "Rudra Design is an architecture studio for people building their own home. We keep the process clear and the design honest to the site.";
 
   return (
     <div
@@ -161,7 +165,7 @@ export default function AboutUs() {
                 letterSpacing: '-0.6px',
               }}
             >
-              01/ About us
+              About the studio
             </span>
           </motion.div>
 
@@ -256,18 +260,18 @@ export default function AboutUs() {
           </div>
         </div>
 
-        {/* BOTTOM ROW: More About Us Button centered */}
-        <div className="w-full flex justify-center items-center">
-          <motion.button
+        {/* BOTTOM ROW: see the work (opens /projects), or get in touch */}
+        <div className="w-full flex flex-wrap justify-center items-center gap-3">
+          <MotionLink
+            href="/projects"
             variants={buttonVariants}
             initial="initial"
             animate={isInView ? "animate" : "initial"}
             whileHover="hover"
-            onClick={() => document.getElementById('services-section')?.scrollIntoView({ behavior: 'smooth' })}
             className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[22px] py-[14px] items-center justify-center gap-[12px] transition-shadow duration-300 cursor-pointer flex-shrink-0 overflow-hidden"
           >
             <RollingText
-              text="More about us"
+              text="View our recent work"
               style={{
                 color: '#322720',
                 fontFamily: 'var(--font-dm-sans), sans-serif',
@@ -280,9 +284,31 @@ export default function AboutUs() {
             />
             <img
               src="https://cdn.jiro.build/EstayMart/SVG/arrow-right.svg"
-              alt="Arrow Right"
+              alt=""
+              aria-hidden="true"
               className="w-[28px] h-[28px] object-contain"
               referrerPolicy="no-referrer"
+            />
+          </MotionLink>
+          <motion.button
+            variants={buttonVariants}
+            initial="initial"
+            animate={isInView ? "animate" : "initial"}
+            whileHover="hover"
+            onClick={() => document.getElementById('contact-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex rounded-full border border-white/40 hover:border-white px-[22px] py-[14px] items-center justify-center transition-colors duration-300 cursor-pointer flex-shrink-0 overflow-hidden"
+          >
+            <RollingText
+              text="Book a consultation"
+              style={{
+                color: '#ffffff',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                fontSize: 'clamp(18px, 2vw, 22px)',
+                fontStyle: 'normal',
+                fontWeight: 500,
+                lineHeight: 'normal',
+                letterSpacing: '-0.6px',
+              }}
             />
           </motion.button>
         </div>

@@ -3,6 +3,38 @@
 Handoff notes, so a new session or model can continue without re-discovering everything.
 Last updated: 2026-12-22. Everything described here is committed and pushed to `origin/main`.
 
+## Current state: architecture studio (2026-12-23) — READ FIRST
+
+The user asked to present the site as an **architecture studio, not real estate**, with the goal "book a consultation".
+Their rules: never invent projects, numbers, reviews or awards; leave a section out if its info is missing; label renders
+"Concept"; short plain English. Sections described further down as removed are deleted (they are in git at `4c6ef92`).
+
+- Page order now: IntroReveal + Header (hero) → BuildStory (stone-and-sea story) → Services → Process → AboutUs →
+  Contact → Footer. Menus (hero nav, SiteNav, footer): Services, Process, Projects (→ /projects), About, Contact +
+  "Book a consultation". AboutUs has a "View our recent work" button (→ /projects) next to "Book a consultation".
+- **Deleted:** Catalog, BookProperty, Step360, Proof (made-up stats), Projects (made-up projects). The hero listing
+  card/images, footer Resources/contact columns and policy `#` links, and all EstayMart contact details are gone.
+- **Waiting on the user** (do not invent): studio/architect details, city (also for `<title>`), services and deliverables,
+  real projects (→ Projects section + one page each, "Projects" menu item), stage timelines, team, testimonials, FAQ
+  answers, phone/email/address/hours, currency.
+- **Contact form = Netlify Forms.** `public/__forms.html` registers form `consultation` at deploy; `Contact.tsx` POSTs
+  url-encoded data to `/__forms.html` (honeypot `bot-field`). Locally that POST returns 405 and the form shows its error
+  message, which is expected. Field names in both files must match. The user must enable form detection and add an email
+  notification in the Netlify dashboard.
+- **/projects pages (2026-12-23):** `app/projects/page.tsx` (why choose us, project grid, 360 walk-through with a
+  project picker) and `app/projects/[slug]/page.tsx` (static params, `dynamicParams=false`: picture gallery with
+  thumbnails, 360 view with room tabs, more projects). Code in the template folder under `projects/`:
+  `data.ts` (**the one file to edit**: projects, pictures, panoramas), `Panorama.tsx` (dependency-free WebGL2
+  equirectangular viewer: drag, Ctrl+wheel/buttons zoom, arrow keys, full screen, `touch-pan-y` so phones still
+  scroll, draws only while on screen), `parts.tsx` (Picture, StatusChip, ConsultBand), `ProjectsIndex.tsx`,
+  `ProjectDetail.tsx`. **All projects are sample "Concept" content** (renders), and the 360 views are CC0 Poly Haven
+  panoramas of other buildings, flagged `sample: true`, which prints "sample 360 view" on the page. Replace both.
+- SiteNav takes `onHome={false} active="/projects"` on other pages: always shown, section links become `/#id`.
+  Its links are `{id}` (home section) or `{href}` (page). Hero menu: Projects routes with `router.push`. Footer
+  links use `/#id` so they work from any page.
+
+- Process captions and the BuildStory clip carry a "Concept" label (`.cap` / `.capTR` in Showcase.module.css).
+
 ## What this is
 
 A single-page marketing/portfolio site for a luxury sustainable real-estate brand, now called **"Rudra Design"**.
@@ -398,4 +430,6 @@ reveal mask with `--mx/--my/--r/--s`) was removed.
 - **2026-12-21:** SkyDive hero; brand renamed to Rudra Design; animated TechText header logo. Merged to `main`.
 - **2026-12-22:** IntroReveal scroll intro, pushed to `main` (`ec00b32`). This file was rewritten to match the code.
 - **2026-12-22:** Showcase sections (BuildStory, Proof, Projects, Process) and the "Projects" nav item; SiteNav fixed menu.
-  Pushed to `main`.
+  Pushed to `main` (`4c6ef92`).
+- **2026-12-23:** Repositioned as an architecture studio (see "Current state" at the top). Real-estate sections and
+  made-up content removed; Netlify contact form added.

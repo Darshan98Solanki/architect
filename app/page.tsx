@@ -6,15 +6,10 @@ import Crosshair from "@/components/Crosshair";
 import Header from "@/components/templates/luxury-residential-properties-website-estaymart/Header";
 import IntroReveal from "@/components/templates/luxury-residential-properties-website-estaymart/IntroReveal";
 import Aboutus from "@/components/templates/luxury-residential-properties-website-estaymart/AboutUs";
-import Catalog from "@/components/templates/luxury-residential-properties-website-estaymart/Catalog";
 import Services from "@/components/templates/luxury-residential-properties-website-estaymart/Services";
-import Bookproperty from "@/components/templates/luxury-residential-properties-website-estaymart/BookProperty";
-import Step360 from "@/components/templates/luxury-residential-properties-website-estaymart/Step360";
 import Contact from "@/components/templates/luxury-residential-properties-website-estaymart/Contact";
 import Footer from "@/components/templates/luxury-residential-properties-website-estaymart/Footer";
 import BuildStory from "@/components/templates/luxury-residential-properties-website-estaymart/BuildStory";
-import Proof from "@/components/templates/luxury-residential-properties-website-estaymart/Proof";
-import Projects from "@/components/templates/luxury-residential-properties-website-estaymart/Projects";
 import Process from "@/components/templates/luxury-residential-properties-website-estaymart/Process";
 import SiteNav from "@/components/templates/luxury-residential-properties-website-estaymart/SiteNav";
 
@@ -60,15 +55,10 @@ export default function Home() {
         <IntroReveal>
           <Header />
         </IntroReveal>
-        <Aboutus />
         <BuildStory />
-        <Proof />
-        <Catalog />
         <Services />
-        <Projects />
-        <Bookproperty />
         <Process />
-        <Step360 />
+        <Aboutus />
         <Contact />
         <Footer />
       </main>

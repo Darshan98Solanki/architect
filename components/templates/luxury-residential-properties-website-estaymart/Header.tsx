@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import SkyDive from "./SkyDive";
 import TechText from "@/components/TechText";
 
@@ -125,19 +126,21 @@ export function RollingText({ text, className, style }: { text: string; classNam
 
 export default function Header({ className }: { className?: string }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [activeMenu, setActiveMenu] = React.useState("Home");
+  const [activeMenu, setActiveMenu] = React.useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const scrollTo = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
+  const router = useRouter();
+  // "#id" scrolls to a section on this page; "/path" opens another page.
+  const scrollTo = (target: string) =>
+    target.startsWith("/") ? router.push(target) : document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
 
-  const menuItems = ["Home", "About", "Projects", "Properties", "Services", "Gallery"];
+  const menuItems = ["Services", "Process", "Projects", "About", "Contact"];
   const menuTargets: Record<string, string> = {
-    Home: "#estaymart-header-container",
-    About: "#about-us-section",
-    Projects: "#projects-section",
-    Properties: "#catalog-section",
+    Projects: "/projects",
     Services: "#services-section",
-    Gallery: "#step360-section",
+    Process: "#process-section",
+    About: "#about-us-section",
+    Contact: "#contact-section",
   };
 
   return (
@@ -236,7 +239,7 @@ export default function Header({ className }: { className?: string }) {
                   letterSpacing: "-0.6px",
                 }}
               >
-                <RollingText text="Contact Agent" />
+                <RollingText text="Book a consultation" />
               </motion.button>
             </div>
 
@@ -307,7 +310,7 @@ export default function Header({ className }: { className?: string }) {
                     letterSpacing: "-0.6px",
                   }}
                 >
-                  Contact Agent
+                  Book a consultation
                 </button>
               </div>
             </motion.div>
@@ -342,7 +345,7 @@ export default function Header({ className }: { className?: string }) {
                   letterSpacing: "2px",
                 }}
               >
-                {"YOUR VISION".split("").map((char, index) => (
+                {"HOMES SHAPED".split("").map((char, index) => (
                   <motion.span
                     key={index}
                     variants={titleLetterVariants}
@@ -365,7 +368,7 @@ export default function Header({ className }: { className?: string }) {
                   letterSpacing: "2px",
                 }}
               >
-                {"OF SUSTAINABLE".split("").map((char, index) => (
+                {"AROUND HOW".split("").map((char, index) => (
                   <motion.span
                     key={index}
                     variants={titleLetterVariants}
@@ -391,7 +394,7 @@ export default function Header({ className }: { className?: string }) {
                   animate="animate"
                   className="inline-block overflow-hidden py-1"
                 >
-                  {"LIVING".split("").map((char, index) => (
+                  {"YOU LIVE".split("").map((char, index) => (
                     <motion.span
                       key={index}
                       variants={titleLetterVariants}
@@ -405,11 +408,11 @@ export default function Header({ className }: { className?: string }) {
                 <motion.button
                   initial="initial"
                   whileHover="hover"
-                  onClick={() => scrollTo("#catalog-section")}
+                  onClick={() => scrollTo("#contact-section")}
                   className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[22px] py-[14px] items-center justify-center gap-[12px] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 overflow-hidden"
                 >
                   <RollingText
-                    text="Explore Listings"
+                    text="Book a consultation"
                     style={{
                       color: "#322720",
                       fontFamily: 'var(--font-dm-sans), sans-serif',
@@ -422,7 +425,8 @@ export default function Header({ className }: { className?: string }) {
                   />
                   <img
                     src="https://cdn.jiro.build/EstayMart/SVG/arrow-right.svg"
-                    alt="Arrow Right"
+                    alt=""
+                    aria-hidden="true"
                     className="w-[28px] h-[28px] object-contain"
                     referrerPolicy="no-referrer"
                   />
@@ -446,111 +450,11 @@ export default function Header({ className }: { className?: string }) {
                 letterSpacing: "-0.6px",
               }}
             >
-              Whether You&apos;re Searching For A Stylish Urban Retreat Or A Spacious Family Sanctuary.
+              We are an architecture studio. We design custom homes, from the first sketch to the day you move in.
             </motion.p>
           </motion.div>
         </main>
 
-        <footer
-          id="bottom-row-container"
-          className="relative w-full px-4 md:px-6 lg:px-8 xl:px-[48px] 2xl:px-[64px] pb-6 md:pb-8 lg:pb-[48px]"
-          style={{ zIndex: 10 }}
-        >
-          <motion.div
-            id="bottom-cards-row"
-            initial={{ y: 150, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" as const }}
-            className="flex flex-row items-center gap-[12px] w-full overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth"
-          >
-            <div
-              id="info-card-01"
-              className="flex flex-col justify-between w-[276px] h-[150px] p-[12px_16px] gap-[16px] bg-[#F7EFE9]/85 backdrop-blur-[6px] border border-white/30 rounded-[24px] shadow-sm flex-shrink-0 snap-start"
-            >
-              <div className="flex flex-col items-start gap-[8px] self-stretch">
-                <div className="flex items-center gap-2">
-                  <img
-                    src="https://cdn.jiro.build/EstayMart/SVG/house%20svg.svg"
-                    alt="House Icon"
-                    className="w-[20px] h-[20px] object-contain"
-                    referrerPolicy="no-referrer"
-                  />
-                  <span
-                    style={{
-                      color: "#322720",
-                      fontFamily: 'var(--font-dm-sans), sans-serif',
-                      fontSize: "18px",
-                      fontStyle: "normal",
-                      fontWeight: 600,
-                      lineHeight: "normal",
-                      letterSpacing: "-0.6px",
-                    }}
-                  >
-                    Modern Family Home
-                  </span>
-                </div>
-                <p
-                  style={{
-                    color: "rgba(50, 39, 32, 0.70)",
-                    fontFamily: 'var(--font-dm-sans), sans-serif',
-                    fontSize: "14px",
-                    fontStyle: "normal",
-                    fontWeight: 400,
-                    lineHeight: "normal",
-                    letterSpacing: "-0.6px",
-                  }}
-                >
-                  1234 Maple Avenue, Greenfield, TX
-                </p>
-              </div>
-
-              <motion.button
-                initial="initial"
-                whileHover="hover"
-                onClick={() => scrollTo("#book-property-section")}
-                className="flex justify-center items-center gap-[10px] self-stretch py-[10px] px-[16px] bg-[#322720] hover:bg-[#4d3c32] rounded-full transition-all duration-300 cursor-pointer active:scale-95 overflow-hidden"
-              >
-                <RollingText
-                  text="View Details"
-                  style={{
-                    color: "#FFF",
-                    textAlign: "center",
-                    fontFamily: 'var(--font-dm-sans), sans-serif',
-                    fontSize: "14px",
-                    fontStyle: "normal",
-                    fontWeight: 600,
-                    lineHeight: "normal",
-                    letterSpacing: "-0.6px",
-                  }}
-                />
-              </motion.button>
-            </div>
-
-            <div
-              id="image-card-02"
-              className="flex flex-col items-start w-[200px] h-[150px] p-[4px] gap-[10px] rounded-[16px] bg-white/20 border border-white/20 backdrop-blur-[6px] flex-shrink-0 snap-start"
-            >
-              <img
-                src="https://cdn.jiro.build/EstayMart/All%20Images/card%201.png"
-                alt="Luxury Living Interior Room 1"
-                className="flex-1 w-full h-full object-cover rounded-[12px] select-none"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-
-            <div
-              id="image-card-03"
-              className="flex flex-col items-start w-[200px] h-[150px] p-[4px] gap-[10px] rounded-[16px] bg-white/20 border border-white/20 backdrop-blur-[6px] flex-shrink-0 snap-start"
-            >
-              <img
-                src="https://cdn.jiro.build/EstayMart/All%20Images/card%202.png"
-                alt="Luxury Living Interior Room 2"
-                className="flex-1 w-full h-full object-cover rounded-[12px] select-none"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </motion.div>
-        </footer>
       </div>
     </>
   );

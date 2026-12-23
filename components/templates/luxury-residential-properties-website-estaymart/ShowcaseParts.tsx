@@ -8,7 +8,6 @@ import s from './Showcase.module.css';
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const ASSET = {
   plate: 'hf_20261211_091429_cd32b187-b886-487e-a3bd-445c4f4c09cf.png', // sketch, first frame of the build clip
-  gallery: 'hf_20261211_091400_d96c2f2d-88e6-4e09-8dca-34af356060e3.png', // 2x2 sheet of finished villas
   process: 'hf_20261211_091403_907c1310-d2e2-4d83-9f67-623cd096170e.png', // 2x2 sheet, cliff house at four moments
 };
 export const BUILD_CLIP = CDN + 'hf_20261211_103652_486a9bb0-be56-46eb-802b-06dc5a156977.mp4';

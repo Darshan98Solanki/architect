@@ -15,26 +15,26 @@ interface CardData {
 const SERVICES_DATA: CardData[] = [
   {
     id: 'home-planning',
-    heading: 'Custom home planning',
-    subheading: 'Every home is tailored to your lifestyle, balancing beauty, functionality, and long-term value.',
+    heading: 'Custom home design',
+    subheading: 'A home planned around how you live, your site and your budget.',
     image: 'https://cdn.jiro.build/EstayMart/All%20Images/catalog%20img%20img%201.png',
   },
   {
     id: 'interior-arch',
     heading: 'Interior architecture',
-    subheading: 'Crafting modern, spacious interiors that maximize natural light and seamless indoor-outdoor transitions.',
+    subheading: 'Room layouts, daylight and finishes, planned together with the building.',
     image: 'https://cdn.jiro.build/EstayMart/All%20Images/catalog%20img%20img%202.png',
   },
   {
     id: 'landscape-curation',
-    heading: 'Landscape curation',
-    subheading: 'Designing private botanical gardens, infinity pools, and elegant outdoor dining lounges in harmony with nature.',
+    heading: 'Landscape design',
+    subheading: 'Gardens, terraces and outdoor spaces that fit the house and the land.',
     image: 'https://cdn.jiro.build/EstayMart/All%20Images/catalog%20img%20img%203.png',
   },
   {
     id: 'premium-construction',
-    heading: 'Premium construction',
-    subheading: 'Constructing structures of enduring quality using sustainable materials and advanced engineering standards.',
+    heading: 'Site supervision',
+    subheading: 'We check the build on site, so the finished home matches the drawings.',
     image: 'https://cdn.jiro.build/EstayMart/All%20Images/catalog%20img%20img%204.png',
   },
 ];
@@ -172,6 +172,7 @@ export default function Services() {
       data-crosshair-theme="dark"
       className="relative w-full h-svh min-h-[560px] overflow-hidden bg-black select-none z-20"
     >
+      <h2 className="sr-only">Services</h2>
       {/* 1. Background Video Layer */}
       <video
         ref={videoRef}

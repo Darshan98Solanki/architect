@@ -7,17 +7,16 @@ import TechText from "@/components/TechText";
 
 export default function Footer({ className }: { className?: string }) {
   const exploreLinks: [string, string][] = [
-    ["Residences", "#book-property-section"],
-    ["About Us", "#about-us-section"],
-    ["Services", "#services-section"],
-    ["Gallery", "#step360-section"],
-    ["Sustainable Living", "#catalog-section"],
-    ["Contact", "#contact-section"],
+    ["Services", "/#services-section"],
+    ["Process", "/#process-section"],
+    ["Projects", "/projects"],
+    ["About", "/#about-us-section"],
+    ["Contact", "/#contact-section"],
   ];
 
   return (
     <>
-      <footer data-crosshair-theme="dark" className={"relative z-50 w-full bg-[#1F1F1F] selection:bg-white selection:text-black overflow-hidden " + (className || "")} style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}>
+      <footer id="site-footer" data-crosshair-theme="dark" className={"relative z-50 w-full bg-[#1F1F1F] selection:bg-white selection:text-black overflow-hidden " + (className || "")} style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}>
 
         {/* Top Footer Content */}
         <div className="py-16 md:py-[80px] px-4 md:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-[1440px] mx-auto border-b border-white/10">
@@ -25,19 +24,19 @@ export default function Footer({ className }: { className?: string }) {
           {/* Column 1: Brand + CTA */}
           <div className="lg:col-span-4">
             <div className="flex items-center gap-[8px] mb-[16px]">
-              <span style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[12px] text-[#888888] font-semibold tracking-wider uppercase">A Better Way to Live</span>
+              <span style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[12px] text-[#888888] font-semibold tracking-wider uppercase">Architecture studio</span>
             </div>
             <h2 style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[32px] sm:text-[36px] md:text-[40px] font-bold text-white leading-[1.1] mb-[28px] tracking-tighter">
-              Your Vision of <br /> Sustainable <br /> Living
+              Let&apos;s design <br /> your home.
             </h2>
             <motion.button
               initial="initial"
               whileHover="hover"
               className="inline-flex bg-white shadow-[0_8px_30px_rgba(50,39,32,0.06)] hover:shadow-[0_12px_40px_rgba(50,39,32,0.12)] rounded-full px-[24px] py-[13px] items-center justify-center gap-[10px] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 overflow-hidden"
-              onClick={() => document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => { const c = document.getElementById('contact-section'); if (c) c.scrollIntoView({ behavior: 'smooth' }); else window.location.assign('/#contact-section'); }}
             >
               <RollingText
-                text="Explore Properties"
+                text="Book a consultation"
                 style={{
                   color: '#322720',
                   fontFamily: 'var(--font-dm-sans), sans-serif',
@@ -49,16 +48,17 @@ export default function Footer({ className }: { className?: string }) {
               />
               <img
                 src="https://cdn.jiro.build/EstayMart/SVG/arrow-right.svg"
-                alt="Arrow Right"
+                alt=""
+                aria-hidden="true"
                 className="w-[24px] h-[24px] object-contain"
                 referrerPolicy="no-referrer"
               />
             </motion.button>
           </div>
 
-          {/* Container for Explore, Resources, and Contact columns */}
+          {/* Page links */}
           <div className="lg:col-span-8 flex justify-start lg:justify-end">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 md:gap-8 w-full max-w-[560px]">
+            <div className="w-full max-w-[560px] flex lg:justify-end">
               {/* Column 2: Explore */}
               <div style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="w-full max-w-[140px]">
                 <p className="text-[12px] text-[#888888] font-semibold mb-[16px] uppercase tracking-widest">Explore</p>
@@ -73,30 +73,6 @@ export default function Footer({ className }: { className?: string }) {
                 </ul>
               </div>
 
-              {/* Column 3: Resources */}
-              <div style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="w-full max-w-[140px]">
-                <p className="text-[12px] text-[#888888] font-semibold mb-[16px] uppercase tracking-widest">Resources</p>
-                <ul className="flex flex-col gap-[10px]">
-                  {["Buying Guide", "Investment", "FAQs", "Blog", "Market Insights", "Careers"].map((item: string) => (
-                    <li key={item}>
-                      <a href="#" className="text-[15px] font-medium text-white hover:text-white/70 transition-colors">
-                        {item}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Column 4: Contact */}
-              <div style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="flex flex-col w-full max-w-[180px]">
-                <p className="text-[12px] text-[#888888] font-semibold mb-[16px] uppercase tracking-widest">Contact</p>
-                <div className="flex flex-col gap-[10px]">
-                  <a href="mailto:hello@estaymart.com" className="text-[15px] text-white hover:text-white/70 transition-colors">hello@estaymart.com</a>
-                  <a href="tel:+12145550138" className="text-[15px] text-white hover:text-white/70 transition-colors">+1 (214) 555-0138</a>
-                  <p className="text-[15px] text-white mt-1">1234 Maple Avenue</p>
-                  <p className="text-[15px] text-white">Greenfield, TX 75701</p>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -105,11 +81,6 @@ export default function Footer({ className }: { className?: string }) {
         {/* Middle Row: Copyright + Links */}
         <div className="py-[24px] px-4 md:px-12 lg:px-16 flex flex-col sm:flex-row gap-3 justify-between items-center text-center text-[13px] text-[#888888] border-b border-white/5 max-w-[1440px] mx-auto">
           <p style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}>© Rudra Design {new Date().getFullYear()}. All rights reserved.</p>
-          <div style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="flex items-center gap-4">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <span>|</span>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-          </div>
         </div>
 
         {/* Bottom Brand Image Bar */}

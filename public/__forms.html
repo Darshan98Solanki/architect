@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Netlify Forms reads this static file at deploy time to register the "consultation" form.
+     The real form is in Contact.tsx and posts here with fetch. Keep the field names in step with it. -->
+<html>
+  <body>
+    <form name="consultation" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="consultation" />
+      <input name="bot-field" />
+      <input name="name" />
+      <input name="phone" />
+      <input name="email" />
+      <input name="location" />
+      <input name="budget" />
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>

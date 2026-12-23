@@ -2,213 +2,137 @@
 
 import * as React from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Mail, Phone, MapPin, Clock, ArrowRight } from 'lucide-react';
-import { ShatterImage } from './Catalog';
+import { ArrowRight } from 'lucide-react';
 import { RollingText } from './Header';
+
+// Sent with Netlify Forms: public/__forms.html registers the "consultation" form at deploy time, and each
+// submission is stored in Netlify and emailed to the address set under Forms → Notifications.
+const FIELDS = [
+  { name: 'name', label: 'Name', type: 'text', autoComplete: 'name', required: true },
+  { name: 'phone', label: 'Phone', type: 'tel', autoComplete: 'tel', required: false },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', required: true },
+  { name: 'location', label: 'Site location', type: 'text', autoComplete: 'off', required: false },
+  { name: 'budget', label: 'Budget (approx.)', type: 'text', autoComplete: 'off', required: false },
+] as const;
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } },
+};
+
+const inputCls =
+  'w-full bg-white rounded-[14px] px-4 py-3 text-[15px] text-[#322720] border border-[#322720]/15 focus:border-[#322720]/60 focus:outline-none transition-colors';
+const labelCls = 'text-[12px] text-[#5f564f] font-bold uppercase tracking-wider';
 
 export default function Contact() {
   const sectionRef = React.useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.2, once: true });
+  const [status, setStatus] = React.useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-      },
-    },
-  };
-
-  const contactItems = [
-    {
-      id: 'email',
-      icon: Mail,
-      label: 'Email Us',
-      value: 'hello@estaymart.com',
-      href: 'mailto:hello@estaymart.com',
-    },
-    {
-      id: 'phone',
-      icon: Phone,
-      label: 'Call Us',
-      value: '+1 (214) 555-0138',
-      href: 'tel:+12145550138',
-    },
-    {
-      id: 'visit',
-      icon: MapPin,
-      label: 'Visit Us',
-      value: '1234 Maple Avenue, Greenfield, TX 75701',
-      href: 'https://maps.google.com/?q=1234+Maple+Avenue,+Greenfield,+TX+75701',
-    },
-    {
-      id: 'hours',
-      icon: Clock,
-      label: 'Working Hours',
-      value: 'Mon – Fri: 9AM – 6PM',
-      href: null,
-    },
-  ];
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus('sending');
+    try {
+      const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+      const res = await fetch('/__forms.html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('error');
+    }
+  }
 
   return (
     <div
       ref={sectionRef}
       id="contact-section"
-      className="relative z-[45] w-full min-h-screen flex items-center justify-center bg-[#F5F2EE] py-16 md:py-24 px-4 md:px-12 lg:px-16 selection:bg-[#322720] selection:text-white"
+      className="relative z-[45] w-full min-h-svh flex items-center justify-center bg-[#F5F2EE] py-16 md:py-24 px-4 md:px-12 lg:px-16 selection:bg-[#322720] selection:text-white"
+      style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
     >
       <motion.div
-        variants={containerVariants}
+        variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
-        className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch"
+        className="w-full max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start"
       >
-        {/* Left Column: Title, Heading, Subheading */}
-        <motion.div
-          variants={itemVariants}
-          className="lg:col-span-4 flex flex-col justify-center gap-6"
-        >
-          <div className="flex flex-col gap-4">
-            <span
-              style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
-              className="text-[12px] text-[#8E8680] font-bold tracking-[0.15em] uppercase"
-            >
-              Get in touch
-            </span>
-            <h2
-              style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
-              className="text-[36px] sm:text-[44px] lg:text-[48px] font-bold leading-[1.1] tracking-tighter"
-            >
-              Let’s Build <br className="hidden sm:inline" /> Something <br /> Extraordinary
-            </h2>
-          </div>
-          <p
-            style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#635A53' }}
-            className="text-[15px] leading-relaxed max-w-[340px]"
-          >
-            Have a project in mind or want to learn more about our approach? We’d love to hear from you and discuss how we can bring your vision to life.
+        <motion.div variants={itemVariants} className="lg:col-span-5 flex flex-col gap-6">
+          <span className="text-[12px] text-[#5f564f] font-bold tracking-[0.15em] uppercase">Contact</span>
+          <h2 className="text-[36px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.1] tracking-tighter text-[#322720]">
+            Book a consultation
+          </h2>
+          <p className="text-[16px] leading-relaxed max-w-[380px] text-[#5f564f]">
+            Tell us about your site and the home you want to build. We will get back to you to arrange a first meeting.
           </p>
         </motion.div>
 
-        {/* Middle Column: Contact Details Cards & Action Button */}
-        <motion.div
+        <motion.form
           variants={itemVariants}
-          className="lg:col-span-4 flex flex-col justify-center gap-6"
+          name="consultation"
+          onSubmit={onSubmit}
+          className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0"
         >
-          {/* Vertical Stack of Contact Cards */}
-          <div className="flex flex-col gap-3">
-            {contactItems.map((item) => {
-              const IconComponent = item.icon;
-              const content = (
-                <div className="flex items-center gap-4">
-                  <div className="w-[44px] h-[44px] rounded-full bg-[#F5F2EE] flex items-center justify-center text-[#322720] flex-shrink-0 transition-colors group-hover:bg-[#322720] group-hover:text-white duration-300">
-                    <IconComponent className="w-5 h-5" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span
-                      style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
-                      className="text-[12px] text-[#8E8680] font-semibold uppercase tracking-wider leading-none mb-1.5"
-                    >
-                      {item.label}
-                    </span>
-                    <span
-                      style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
-                      className="text-[14px] sm:text-[15px] font-medium truncate"
-                    >
-                      {item.value}
-                    </span>
-                  </div>
-                </div>
-              );
+          <input type="hidden" name="form-name" value="consultation" />
+          {/* Spam trap: hidden from people, bots fill it in and Netlify drops the entry. */}
+          <p className="hidden">
+            <label>
+              Leave this empty <input name="bot-field" tabIndex={-1} autoComplete="off" />
+            </label>
+          </p>
 
-              return item.href ? (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target={item.id === 'visit' ? '_blank' : undefined}
-                  rel={item.id === 'visit' ? 'noopener noreferrer' : undefined}
-                  className="group bg-white rounded-[16px] p-4 flex flex-col justify-center shadow-[0_2px_12px_rgba(50,39,32,0.02)] hover:shadow-[0_4px_20px_rgba(50,39,32,0.06)] hover:scale-[1.01] transition-all duration-300 cursor-pointer border border-transparent hover:border-[#322720]/5"
-                >
-                  {content}
-                </a>
-              ) : (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-[16px] p-4 flex flex-col justify-center shadow-[0_2px_12px_rgba(50,39,32,0.02)] border border-transparent"
-                >
-                  {content}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Message Input Box & Action Button */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="contact-message" style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }} className="text-[11px] text-[#8E8680] font-bold uppercase tracking-wider">
-                Message
+          {FIELDS.map((f) => (
+            <div key={f.name} className={'flex flex-col gap-2 min-w-0' + (f.name === 'budget' ? ' sm:col-span-2' : '')}>
+              <label htmlFor={`contact-${f.name}`} className={labelCls}>
+                {f.label}
+                {f.required && <span aria-hidden="true"> *</span>}
               </label>
-              <textarea
-                id="contact-message"
-                rows={2}
-                placeholder="Type your message here..."
-                style={{ fontFamily: 'var(--font-dm-sans), sans-serif', color: '#322720' }}
-                className="w-full bg-white rounded-[16px] p-4 text-[14px] placeholder-[#8E8680]/60 border border-transparent focus:border-[#322720]/20 focus:outline-none resize-none shadow-[0_2px_12px_rgba(50,39,32,0.02)] transition-all duration-300"
+              <input
+                id={`contact-${f.name}`}
+                name={f.name}
+                type={f.type}
+                autoComplete={f.autoComplete}
+                required={f.required}
+                className={inputCls}
               />
             </div>
+          ))}
 
+          <div className="flex flex-col gap-2 sm:col-span-2">
+            <label htmlFor="contact-message" className={labelCls}>
+              Message<span aria-hidden="true"> *</span>
+            </label>
+            <textarea id="contact-message" name="message" rows={4} required className={inputCls + ' resize-y'} />
+          </div>
+
+          <div className="sm:col-span-2 flex flex-col gap-3">
             <motion.button
+              type="submit"
+              disabled={status === 'sending'}
               initial="initial"
               whileHover="hover"
-              onClick={() => alert('Message sent successfully!')}
-              className="w-full bg-[#121212] hover:bg-[#1f1f1f] text-white rounded-full p-2 pl-6 pr-2 flex items-center justify-between transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-[0_4px_14px_rgba(0,0,0,0.1)] group overflow-hidden"
+              className="w-full bg-[#121212] hover:bg-[#2a2a2a] disabled:opacity-60 text-white rounded-full p-2 pl-6 flex items-center justify-between transition-colors cursor-pointer overflow-hidden"
             >
               <RollingText
-                text="Send Message"
-                style={{
-                  color: '#ffffff',
-                  fontFamily: 'var(--font-dm-sans), sans-serif',
-                  fontSize: '15px',
-                  fontWeight: 600,
-                  lineHeight: 'normal',
-                  letterSpacing: '0.025em',
-                }}
+                text={status === 'sending' ? 'Sending…' : 'Send request'}
+                style={{ color: '#ffffff', fontSize: '15px', fontWeight: 600, letterSpacing: '0.025em' }}
               />
-              <div className="w-[38px] h-[38px] rounded-full bg-white flex items-center justify-center text-black group-hover:translate-x-0.5 transition-transform duration-300">
-                <ArrowRight className="w-5 h-5" />
-              </div>
+              <span className="w-[38px] h-[38px] rounded-full bg-white flex items-center justify-center text-black">
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              </span>
             </motion.button>
-
-            <div className="flex items-center gap-2 text-[12px] text-[#8E8680] px-1 font-medium">
-              <Clock className="w-3.5 h-3.5" />
-              <span>We typically respond within 24 hours</span>
-            </div>
+            <p role="status" aria-live="polite" className="text-[14px] min-h-[1.5em] px-1">
+              {status === 'sent' && <span className="text-[#2f6b3a]">Thank you. Your request has been sent.</span>}
+              {status === 'error' && (
+                <span className="text-[#a4321f]">Sorry, it did not send. Please try again in a moment.</span>
+              )}
+            </p>
           </div>
-        </motion.div>
-
-        {/* Right Column: Hero Image with Shatter Animation and 16px border-radius */}
-        <motion.div
-          variants={itemVariants}
-          className="lg:col-span-4 w-full min-h-[350px] lg:min-h-full h-auto relative overflow-hidden"
-          style={{ borderRadius: '16px' }}
-        >
-          <ShatterImage
-  src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80"
-  alt="Extraordinary Sustainable Home Exterior at Dusk"
-  indexOffset={0}
-/>
-        </motion.div>
+        </motion.form>
       </motion.div>
     </div>
   );

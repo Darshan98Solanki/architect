@@ -470,6 +470,14 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
   line-height: 1.6;
+  color: var(--lt);
+}
+/* "Concept" label on the build clip: top right, clear of the fixed nav */
+.capTR {
+  left: auto;
+  bottom: auto;
+  right: calc(18 * var(--u));
+  top: 76px;
 }
 
 /* ---------- small screens ---------- */

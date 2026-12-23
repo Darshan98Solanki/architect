@@ -302,24 +302,25 @@ export default function BuildStory() {
           <canvas ref={cvRef} aria-hidden="true" />
         </div>
         <div ref={scrimRef} className={s.scrimL} />
+        <span className={`${s.cap} ${s.capTR}`}>Concept</span>
         <div className={s.scrim} />
 
         <Copy
           on={aOn}
           className={s.copy}
-          text="Custom homes, designed for coastal living. Timeless architecture, natural materials and a commitment to lasting quality."
+          text="We design custom homes around the land they sit on. Natural materials, clear plans and careful detail."
           lines={['Walls of stone', 'and open sea —']}
           rootRef={copyARef}
         />
         <Copy
           on={bOn}
           className={`${s.copy} ${s.copyB} ${bOn ? s.on : ''}`}
-          text="From first sketch to final handover, one studio designs your home on the cliff edge and stands behind it for decades."
+          text="From the first sketch to handover, one studio sees your home through every stage."
           lines={['— and a home', "that's built to stay."]}
         >
           <div data-fade className={`${s.cta} ${s.fade}`}>
-            <a href="#contact-section" className={s.btn}>Request a quote</a>
-            <a href="#projects-section" className={s.link}>See our work</a>
+            <a href="#contact-section" className={s.btn}>Book a consultation</a>
+            <a href="#process-section" className={s.link}>How we work</a>
           </div>
         </Copy>
       </div>
