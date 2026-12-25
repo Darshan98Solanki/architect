@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ProjectDetail from "@/components/templates/luxury-residential-properties-website-estaymart/projects/ProjectDetail";
+import ProjectsExperience from "@/components/templates/luxury-residential-properties-website-estaymart/projects/ProjectsExperience";
 import { PROJECTS, getProject } from "@/components/templates/luxury-residential-properties-website-estaymart/projects/data";
 
 export const dynamicParams = false;
@@ -17,5 +17,5 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const project = getProject((await params).slug);
   if (!project) notFound();
-  return <ProjectDetail project={project} />;
+  return <ProjectsExperience initialSlug={project.slug} />;
 }

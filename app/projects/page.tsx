@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import ProjectsIndex from "@/components/templates/luxury-residential-properties-website-estaymart/projects/ProjectsIndex";
+import ProjectsExperience from "@/components/templates/luxury-residential-properties-website-estaymart/projects/ProjectsExperience";
 
 export const metadata: Metadata = {
   title: "Projects — Rudra Design, Architecture Studio",
-  description: "House designs by Rudra Design. See each project's pictures and walk through it in 360°.",
+  description: "House designs by Rudra Design: concept homes with pictures and 360° views. Plan your home and book a consultation.",
 };
 
 export default function ProjectsPage() {
-  return <ProjectsIndex />;
+  return <ProjectsExperience />;
 }

@@ -28,6 +28,26 @@ export default function Contact() {
   const sectionRef = React.useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.2, once: true });
   const [status, setStatus] = React.useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const formRef = React.useRef<HTMLFormElement>(null);
+
+  // Answers from the /projects "plan your home" bar arrive once, through sessionStorage.
+  React.useEffect(() => {
+    let data: { location?: string; message?: string } | null = null;
+    try {
+      data = JSON.parse(sessionStorage.getItem('consult-prefill') ?? 'null');
+      sessionStorage.removeItem('consult-prefill');
+    } catch {
+      return;
+    }
+    const f = formRef.current;
+    if (!data || !f) return;
+    const set = (name: string, v?: string) => {
+      const el = f.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      if (el && v && !el.value) el.value = v;
+    };
+    set('location', data.location);
+    set('message', data.message);
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -73,6 +93,7 @@ export default function Contact() {
 
         <motion.form
           variants={itemVariants}
+          ref={formRef}
           name="consultation"
           onSubmit={onSubmit}
           className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0"

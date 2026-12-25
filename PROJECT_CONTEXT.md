@@ -29,6 +29,15 @@ Their rules: never invent projects, numbers, reviews or awards; leave a section 
   scroll, draws only while on screen), `parts.tsx` (Picture, StatusChip, ConsultBand), `ProjectsIndex.tsx`,
   `ProjectDetail.tsx`. **All projects are sample "Concept" content** (renders), and the 360 views are CC0 Poly Haven
   panoramas of other buildings, flagged `sample: true`, which prints "sample 360 view" on the page. Replace both.
+- **/projects rebuilt cinematic (2026-12-24)**, adapted from a "Krung Travel" spec. Both routes render
+  `projects/ProjectsExperience.tsx` (`initialSlug` on the slug route). Pieces: `ProjectsHero.tsx` (full-screen slides from
+  `HERO_SLIDES` in data.ts, misty wipe between them, auto-advance 5.2 s, thumbnail rail with rings, clouds + scroll
+  choreography, all per-frame work in one rAF via a `ctl` ref), `Planner.tsx` (location / site-visit calendar / home type /
+  bedrooms bar; Send writes `sessionStorage['consult-prefill']` and goes to `/#contact-section`, where Contact.tsx fills
+  location + message), `ProjectView.tsx` (detail view in a fixed `.overlay`, card image "flies" into place via WAAPI),
+  `projects.module.css` (all styles). Opening a card pushes `/projects/slug` with `history.pushState`; the view follows
+  `usePathname()` (state adjusted during render), so Back/Forward/Escape/breadcrumb all work. DM Sans only, no ratings or
+  prices, the spec's cursor and nav were not built (site crosshair + SiteNav instead).
 - SiteNav takes `onHome={false} active="/projects"` on other pages: always shown, section links become `/#id`.
   Its links are `{id}` (home section) or `{href}` (page). Hero menu: Projects routes with `router.push`. Footer
   links use `/#id` so they work from any page.

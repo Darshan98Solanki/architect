@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Heart, House } from 'lucide-react';
+import cls from './projects.module.css';
 import { SheetCell } from '../ShowcaseParts';
-import type { ProjectImage } from './data';
+import type { Project, ProjectImage } from './data';
 
 /** Fills its positioned parent with one project picture (a plain image or a cell of a 2x2 sheet). */
 export function Picture({ image, eager = false }: { image: ProjectImage; eager?: boolean }) {
@@ -58,5 +60,70 @@ export function ConsultBand() {
         </Link>
       </div>
     </section>
+  );
+}
+
+/**
+ * Portrait project card (cover, status pill, save heart, name and type). The card body is a real link to
+ * /projects/[slug]; onOpen intercepts plain clicks so the cover can fly into the detail view.
+ */
+export function ProjectCard({
+  project,
+  onOpen,
+  saved,
+  onSave,
+  index = 0,
+}: {
+  project: Project;
+  onOpen: (slug: string, from: HTMLElement | null) => void;
+  saved: boolean;
+  onSave: (slug: string) => void;
+  index?: number;
+}) {
+  const imgRef = React.useRef<HTMLDivElement>(null);
+  return (
+    // Framer animates the wrapper's entrance; the CSS hover lift lives on the inner card (never both on one element).
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (index % 4) * 0.09 }}
+    >
+      <div className={cls.card}>
+      <Link
+        href={`/projects/${project.slug}`}
+        className="absolute inset-0"
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab etc. stays a normal link
+          e.preventDefault();
+          onOpen(project.slug, imgRef.current);
+        }}
+      >
+        <div ref={imgRef} className={cls.cardImg}>
+          <Picture image={project.images[0]} />
+        </div>
+        <div className={cls.cardShade} />
+        <span className={cls.pill}>{project.status}</span>
+        <div className={cls.cardText}>
+          <h3>{project.name}</h3>
+          <div className={cls.cardMeta}>
+            <House size={12} aria-hidden="true" /> {project.type}
+          </div>
+          <div className={cls.cardMeta}>
+            {project.images.length} pictures · 360° view
+          </div>
+        </div>
+      </Link>
+      <button
+        type="button"
+        className={`${cls.heart} ${saved ? cls.heartOn : ''}`}
+        aria-pressed={saved}
+        aria-label={saved ? `Remove ${project.name} from saved` : `Save ${project.name}`}
+        onClick={() => onSave(project.slug)}
+      >
+        <Heart size={15} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+      </button>
+      </div>
+    </motion.div>
   );
 }
